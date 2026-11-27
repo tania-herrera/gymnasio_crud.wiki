@@ -1,6 +1,10 @@
 # Propuesta funcional
 
+> **Versión 1.1 · 2026-11-27**
+>
 > **Estado:** propuesta pendiente de revisión y aprobación del equipo.
+
+**Cambios 1.1:** revisión del alcance funcional, actualización de las fases de desarrollo, alineación con las historias de usuario y las decisiones definidas por el equipo. Se identifican las discrepancias y los aspectos que todavía requieren validación.
 >
 > Este documento describe el objetivo, el alcance funcional y la evolución prevista del sistema. Las funcionalidades, prioridades y reglas de negocio aquí recogidas deberán validarse antes de considerarse requisitos definitivos.
 
@@ -103,10 +107,17 @@ Antes de cerrar la propuesta funcional, el equipo deberá revisar y acordar:
 - El alcance del control de acceso y del registro manual de entradas.
 - Las funcionalidades que pueden desarrollarse dentro del tiempo disponible.
 
-Las decisiones técnicas y organizativas se documentan en el [Registro de decisiones del proyecto](../Registro-de-decisiones-del-proyecto), que constituye la referencia central para consultar los acuerdos y las decisiones pendientes.
+Las decisiones técnicas y organizativas se documentan en el [Registro de decisiones del proyecto](Registro-de-decisiones-del-proyecto), que constituye la referencia central para consultar los acuerdos y las decisiones pendientes.
 
 ---
+## 7. Historial de cambios
 
+| Versión | Fecha | Cambios |
+|---|---|---|
+| 1.0 | 2026-11-24 | Primera versión de la propuesta funcional incorporada a la documentación del repositorio. |
+| 1.1 | 2026-11-27 | Revisión del objetivo y alcance, reorganización de funcionalidades por fases, actualización de la primera tanda de trabajo y revisión de decisiones pendientes. Se identifican aspectos que requieren validación del equipo. |
+
+---
 **Documentos relacionados**
 
 - [Historias de usuario](historias_usuario.md)
