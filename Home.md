@@ -8,7 +8,7 @@ Este espacio reúne la documentación funcional y técnica, la organización del
 
 Documentación sobre el objetivo, el alcance y los requisitos funcionales.
 
-- [[Propuesta funcional](https://github.com/tania-herrera/gymnasio_crud/wiki/Home/Propuesta-funcional)](Propuesta-funcional)
+- [Propuesta funcional](https://github.com/tania-herrera/gymnasio_crud/wiki/Home/Propuesta-funcional).
 - [[Historias de usuario](https://github.com/tania-herrera/gymnasio_crud/wiki/Home/Historias-de-usuario)](Historias-de-usuario)
 - [[Dependencias entre historias](https://github.com/tania-herrera/gymnasio_crud/wiki/Home/Dependencias-entre-historias)](Dependencias-entre-historias)
 
