@@ -115,14 +115,13 @@ Queda pendiente definir las reglas exactas de transición entre estados, así co
 
 ## 6. Control de acceso y asistencia
 
-El sistema contemplará la identificación de los socios mediante tarjetas o pulseras.
+En la primera versión, el registro de acceso se realizará manualmente desde recepción.
 
-La funcionalidad de control de acceso deberá comprobar que el socio tiene una contratación activa y vigente antes de autorizar la entrada.
+El procedimiento consistirá en:
 
-Se contemplan dos formas de registrar el acceso:
-
-- Identificación mediante tarjeta o pulsera.
-- Búsqueda manual del socio desde recepción mediante su NIF/NIE y registro de la entrada.
+1. Buscar al socio en el sistema mediante su NIF/NIE.
+2. Comprobar que tiene una contratación activa y vigente.
+3. Registrar su entrada si cumple las condiciones de acceso.
 
 Cada registro de entrada conservará:
 
@@ -131,9 +130,9 @@ Cada registro de entrada conservará:
 - Fecha y hora.
 - Sede donde se produce el acceso (`sede_id`).
 
-El historial de entradas deberá conservarse.
+El sistema conservará el historial de entradas para permitir consultar la asistencia de los socios.
 
-La integración con lectores físicos de tarjetas o pulseras se valorará en función del alcance y del tiempo disponible.
+> **Nota:** La integración con lectores físicos de tarjetas o pulseras podrá valorarse como una mejora posterior, en función del tiempo disponible y del alcance de la primera entrega.
 
 ## 7. Entrenadores y clases
 
