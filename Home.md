@@ -11,6 +11,7 @@ Algunas páginas se encuentran todavía en preparación. Se irán completando y 
 Documentación sobre el objetivo, el alcance y los requisitos funcionales.
 
 - [Propuesta funcional](Propuesta-funcional).
+- [Contexto de negocio y reglas funcionales](Contexto-de-negocio-y-reglas-funcionales)
 - [Historias de usuario](Historias-de-usuario)
 - [Dependencias entre historias](Dependencias-entre-historias)
 
