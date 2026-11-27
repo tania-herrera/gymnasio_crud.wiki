@@ -1,6 +1,6 @@
 # Propuesta funcional
 
-> **Versión 1.1 · 2026-11-27**
+> **Versión 1.2 · 2026-11-27**
 >
 > **Estado:** propuesta pendiente de revisión y aprobación del equipo.
 
@@ -18,17 +18,21 @@ El objetivo es construir una solución que cubra las necesidades principales de 
 
 ## 2. Alcance inicial
 
-La primera versión se plantea para **un gimnasio con una única sede**.
+La primera versión se desarrollará para un único gimnasio con una sola sede operativa.
 
-El sistema deberá contemplar inicialmente:
+El modelo de datos incluirá una entidad `Sede` y su correspondiente tabla, aunque inicialmente solo se registrará y gestionará una sede. La estructura permitirá contemplar una futura ampliación a varias sedes, sin que la gestión multisede forme parte del alcance inicial.
 
-- La configuración de los datos básicos del gimnasio y su sede.
-- La creación y gestión de planes de cuotas.
-- El registro, consulta y modificación de socios.
-- La contratación de planes por parte de los socios.
-- El registro de pagos y la consulta del estado de las contrataciones.
+El alcance funcional contempla:
 
-La gestión de varias sedes queda como una posible ampliación futura. El diseño deberá tener en cuenta esta posibilidad sin asumir que todas las funcionalidades relacionadas con múltiples sedes estarán disponibles en la primera versión.
+- Configuración de la sede y gestión de los datos básicos del gimnasio.
+- Creación y gestión de planes de cuotas.
+- Registro, consulta y modificación de socios.
+- Gestión de contrataciones y pagos.
+- Consulta del estado de las cuotas y del historial de pagos.
+- Registro manual de entradas desde recepción.
+- Gestión de entrenadores y clases, con sus horarios, aforo y sede correspondiente.
+
+Las reservas anticipadas de clases, la integración con lectores físicos de tarjetas o pulseras y la gestión de varias sedes se consideran posibles ampliaciones posteriores.
 
 ## 3. Funcionalidades por fases
 
@@ -47,27 +51,25 @@ Las funcionalidades se organizan en fases para facilitar su planificación y des
    - Cancelación de contrataciones y baja de socios, conservando sus registros históricos.
 
 3. **Control de acceso y asistencia**
-   - Identificación de socios mediante tarjeta o pulsera.
+   - Búsqueda manual de socios desde recepción mediante NIF/NIE.
    - Comprobación de las condiciones de acceso según el estado y la vigencia de sus cuotas.
-   - Registro de entradas, incluyendo el registro manual desde recepción.
-   - Consulta del historial de accesos.
-   - Gestión del estado de las tarjetas o pulseras.
+   - Registro de entradas y consulta del historial de accesos.
 
-   La integración con dispositivos físicos de lectura podrá valorarse en función del alcance y del tiempo disponible.
+   La integración con dispositivos físicos de lectura de tarjetas o pulseras podrá valorarse como una mejora posterior, en función del alcance y del tiempo disponible.
 
-4. **Entrenadores, clases y reservas**
+4. **Entrenadores y clases**
    - Registro y gestión de entrenadores.
    - Creación y organización de clases y actividades.
    - Asignación de entrenadores y horarios.
-   - Gestión de reservas de los socios.
+   - Definición del aforo y asociación de las clases con su sede.
 
-5. **Expansión a varias sedes**
+5. **Posibles ampliaciones futuras**
    - Gestión de diferentes sedes del gimnasio.
-   - Asociación de socios, entrenadores, clases, contrataciones y entradas con las sedes correspondientes.
-   - Posible ampliación del acceso de los socios entre distintas sedes.
+   - Posibilidad de acceso de los socios a distintas sedes.
+   - Gestión de reservas anticipadas de clases.
+   - Reservas de máquinas y equipamiento.
 
 El detalle, las prioridades y los criterios de cada funcionalidad se encuentran en [Historias de usuario](historias_usuario.md).
-
 ## 4. Qué se propone construir primero
 
 Se propone comenzar por la configuración básica del gimnasio, los planes de cuotas y la gestión de socios.
@@ -82,18 +84,17 @@ La selección definitiva de funcionalidades para la primera entrega dependerá d
 
 ## 5. Fuera del alcance inicial
 
-No se propone desarrollar todas las funcionalidades en una sola etapa.
+La primera versión no contempla desarrollar todas las posibles funcionalidades del gimnasio.
 
-La primera versión se centrará en construir la base de gestión del gimnasio y de sus socios. Las funcionalidades complementarias se incorporarán progresivamente, de acuerdo con las prioridades y el alcance que apruebe el equipo.
+Quedan fuera del alcance inicial:
 
-En particular:
+- Gestión de múltiples sedes.
+- Reservas anticipadas de clases.
+- Reservas de máquinas o equipamiento.
+- Gestión de turnos para utilizar máquinas o equipos.
+- Integración con lectores físicos de tarjetas o pulseras para automatizar el acceso.
 
-- La gestión de varias sedes se considera una ampliación futura.
-- Las funcionalidades de entrenadores, clases y reservas se abordarán en fases posteriores.
-- La integración con lectores físicos de tarjetas o pulseras dependerá de la viabilidad y del tiempo disponible.
-- Las funcionalidades de control de acceso y registro de entradas deberán concretarse según las historias de usuario y el alcance finalmente aprobado.
-
-Estas consideraciones no implican descartar las funcionalidades descritas; establecen una propuesta de desarrollo progresivo.
+Estas funcionalidades podrán valorarse como ampliaciones posteriores, en función del tiempo disponible y de las necesidades del proyecto.
 
 ## 6. Aspectos pendientes de validación
 
@@ -116,6 +117,7 @@ Las decisiones técnicas y organizativas se documentan en el [Registro de decisi
 |---|---|---|
 | 1.0 | 2026-11-24 | Primera versión de la propuesta funcional incorporada a la documentación del repositorio. |
 | 1.1 | 2026-11-27 | Revisión del objetivo y alcance, reorganización de funcionalidades por fases, actualización de la primera tanda de trabajo y revisión de decisiones pendientes. Se identifican aspectos que requieren validación del equipo. |
+| 1.2 | 2026-11-27 | Se ajustan el alcance inicial y la organización de funcionalidades por fases. Se aclaran la gestión de una única sede operativa, el acceso manual desde recepción y la inclusión de entrenadores y clases. Se delimitan las reservas y la integración con lectores físicos como posibles ampliaciones futuras. Se incorpora la propuesta de modalidades de cuotas mensual, trimestral y anual, pendiente de validación. |
 
 ---
 **Documentos relacionados**
