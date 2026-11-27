@@ -39,7 +39,7 @@ Documentación de la organización y el seguimiento del trabajo.
 
 Espacio central para consultar los acuerdos, las decisiones pendientes y los cambios de criterio.
 
-- [[Registro de decisiones](https://github.com/tania-herrera/gymnasio_crud/wiki/Home/Registro-de-decisiones)](Registro-de-decisiones)
+- [Registro de decisiones del proyecto](https://github.com/tania-herrera/gymnasio_crud/wiki/Registro-de-decisiones-del-proyecto)
 
 ---
 
