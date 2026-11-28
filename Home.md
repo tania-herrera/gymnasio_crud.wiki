@@ -11,44 +11,44 @@ Algunas páginas se encuentran todavía en preparación. Se irán completando y 
 Documentación sobre el objetivo, el alcance y los requisitos funcionales.
 
 - [Propuesta funcional](Propuesta-funcional).
-- [Contexto de negocio y reglas funcionales](Contexto-de-negocio-y-reglas-funcionales)
-- [Historias de usuario](Historias-de-usuario)
-- [Dependencias entre historias](Dependencias-entre-historias)
+- [Contexto de negocio y reglas funcionales](Contexto-de-negocio-y-reglas-funcionales).
+- [Historias de usuario](Historias-de-usuario).
+- [Dependencias entre historias](Dependencias-entre-historias).
 
 ## 2. Diseño técnico
 
 Documentación sobre el diseño de la solución y las decisiones de arquitectura.
 
-- [Modelo de datos](Modelo-de-datos)
-- [Guía de desarrollo](Guía-de-desarrollo)
-- [Decisiones técnicas de implementación](Decisiones-técnicas-de-implementación)
+- [Modelo de datos](Modelo-de-datos).
+- [Guía de desarrollo](Guía-de-desarrollo).
+- [Decisiones técnicas de implementación](Decisiones-técnicas-de-implementación).
 
 ## 3. Desarrollo y calidad
 
 Documentación de la implementación y de las comprobaciones realizadas.
 
-- [API y endpoints](API-y-endpoints)
-- [Pruebas y validaciones](Pruebas-y-validaciones)
+- [API y endpoints](API-y-endpoints).
+- [Pruebas y validaciones](Pruebas-y-validaciones).
 
 ## 4. Gestión del proyecto
 
 Documentación de la organización y el seguimiento del trabajo.
 
-- [Organización Scrum](Organización-Scrum)
-- [Planificación y seguimiento](Planificación-y-seguimiento)
-- [Acuerdos del equipo](Acuerdos-del-equipo)
+- [Organización Scrum](Organización-Scrum).
+- [Planificación y seguimiento](Planificación-y-seguimiento).
+- [Acuerdos del equipo](Acuerdos-del-equipo).
 
 ## 5. Registro de decisiones
 
 Espacio central para consultar los acuerdos, las decisiones pendientes y los cambios de criterio.
 
-- [Registro de decisiones del proyecto](https://github.com/tania-herrera/gymnasio_crud/wiki/Registro-de-decisiones-del-proyecto)
+- [Registro de decisiones del proyecto](https://github.com/tania-herrera/gymnasio_crud/wiki/Registro-de-decisiones-del-proyecto).
 
 ---
 
 ## Repositorio y seguimiento
 
-- [[Repositorio del proyecto en GitHub](https://github.com/tania-herrera/gymnasio_crud)](https://github.com/tania-herrera/gymnasio_crud)
-- [[Instrucciones oficiales del proyecto](https://github.com/Bootcamp-P8-IA-Madrid/IA-Project-CRUD)](https://github.com/Bootcamp-P8-IA-Madrid/IA-Project-CRUD)
+- [Repositorio del proyecto en GitHub](https://github.com/tania-herrera/gymnasio_crud).
+- [Instrucciones oficiales del proyecto](https://github.com/Bootcamp-P8-IA-Madrid/IA-Project-CRUD).
 
 **Criterio de documentación:** esta Wiki centraliza la documentación del proyecto. Las decisiones deben distinguirse por su estado y reflejarse en los documentos funcionales o técnicos correspondientes, evitando duplicar información.
