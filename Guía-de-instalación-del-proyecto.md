@@ -155,4 +155,4 @@ Este desplegará tres contenedores:
   - Interfaz administrativa de Django http://localhost:8080/admin
   - Aplicación GYM REST API http://localhost:8000/api/docs
 
-De esta forma dedplegaste los contenedores necesarios para probar el proyecto Django.
+De esta forma desplegaste los contenedores Docker necesarios para probar el proyecto Django.
