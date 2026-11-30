@@ -108,6 +108,11 @@ Ejecutar el proyecto Django:
 uv run python manage.py runserver
 ```
 
+De esta forma tienes ejecutando al mismo tiempo dos aplicaciones:
+
+- Interfaz administrativa de Django http://localhost:8080/admin
+- Aplicación GYM REST API http://localhost:8080/api/docs
+
 ---
 
 ## Ejecutar pruebas
