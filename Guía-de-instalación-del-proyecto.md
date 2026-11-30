@@ -22,6 +22,24 @@ De esta forma, tienes instalada la herramienta `uv`.
 
 ---
 
+## Instalar git hooks
+
+Instalar hooks `pre-commit` para el repositorio `git`:
+
+```
+uv run pre-commit install
+```
+
+Ejecutar hooks `pre-commit` para el repositorio `git`:
+
+```
+uv run pre-commit run --all-files
+```
+
+De esta forma, tienes instalados los hooks `pre-commit` para el repositorio `git`.
+
+---
+
 ## Crear base de datos
 
 Acceder al directorio del proyecto `gym`:
@@ -167,5 +185,3 @@ uv run python manage.py export_openapi_schema --api config.urls.api --output sch
 ```
 
 De esta forma, se genera el archivo `schema.json` con el **OpenAPI Schema**.
-
-
