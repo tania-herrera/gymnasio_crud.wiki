@@ -110,8 +110,8 @@ uv run python manage.py runserver
 
 De esta forma tienes ejecutando al mismo tiempo dos aplicaciones:
 
-- Interfaz administrativa de Django http://localhost:8080/admin
-- Aplicación GYM REST API http://localhost:8080/api/docs
+- Interfaz administrativa de Django http://localhost:8000/admin
+- Aplicación GYM REST API http://localhost:8000/api/docs
 
 ---
 
@@ -136,5 +136,8 @@ Este desplegará tres contenedores:
 
 - Servidor MySQL 8, usado como motor de base de datos.
 - Aplicación web phpMyAdmin, usada como herramienta cliente del motor de base de datos.
+  - Interfaz de phpMyAdmin http://localhost:8080/phpmyadmin
 - Aplicación API REST, nuestra aplicación API.
+  - Interfaz administrativa de Django http://localhost:8080/admin
+  - Aplicación GYM REST API http://localhost:8000/api/docs
 
