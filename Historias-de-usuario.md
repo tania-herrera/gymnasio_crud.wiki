@@ -2,7 +2,7 @@
 
 > **Estado:** propuesta pendiente de revisión y aprobación del equipo.
 >
-> **Versión 1.1 · 2026-11-26**
+> **Versión 1.2 · 2026-11-30**
 
 Las historias describen las funcionalidades del sistema desde el punto de vista de quienes las necesitan. Los identificadores, descripciones, prioridades y fases se mantienen conforme a la revisión incorporada al repositorio.
 
@@ -43,22 +43,22 @@ Las historias describen las funcionalidades del sistema desde el punto de vista 
 
 | ID | Historia de usuario | Prioridad |
 |---|---|---|
-| US-11 | Como administrador, quiero registrar una tarjeta o pulsera de acceso y asociarla a un socio para permitir su identificación en el gimnasio. **Datos:** `tarjeta_id`, identificador de la tarjeta o pulsera y estado. **Relaciones:** cada tarjeta o pulsera estará asociada a un socio existente mediante `socio_id`. El identificador de la tarjeta o pulsera deberá permitir distinguirla de las demás. No se vinculará directamente a una sede, para permitir una posible ampliación del acceso entre sedes. | Should |
-| US-12 | Como sistema de control de acceso, quiero comprobar que el socio tiene una cuota activa y vigente antes de autorizar la entrada para evitar accesos no permitidos. **Datos consultados:** socio identificado, contrataciones asociadas, estado de la contratación y periodo de vigencia. **Relaciones:** se consultará el socio mediante `socio_id` y sus contrataciones mediante la relación con `socio_id`. **Comportamiento:** se autorizará el acceso cuando se cumplan las condiciones de actividad y vigencia de la cuota. | Should |
-| US-13 | Como socio, quiero acceder al gimnasio utilizando mi tarjeta o pulsera identificativa para entrar de forma rápida y sencilla. **Comportamiento:** el sistema identificará al socio mediante la tarjeta o pulsera asociada a su registro y comprobará las condiciones de acceso definidas en US-12 antes de autorizar la entrada. | Should |
-| US-14 | Como recepcionista, quiero buscar a un socio en el sistema mediante su NIF/NIE y registrar su entrada, previa comprobación de sus condiciones de acceso, para llevar un control de su asistencia al gimnasio. **Datos de la entrada:** `entrada_id`, `socio_id`, fecha y hora de entrada y `sede_id` donde se produce. **Relaciones:** la entrada estará asociada al socio y a la sede correspondiente. **Comportamiento:** antes de registrar la entrada, se comprobarán las condiciones de acceso de US-12. | Should |
+| US-11 | Como administrador, quiero registrar una tarjeta o pulsera de acceso y asociarla a un socio para permitir su identificación en el gimnasio. **Datos:** `tarjeta_id`, identificador de la tarjeta o pulsera y estado. **Relaciones:** cada tarjeta o pulsera estará asociada a un socio existente mediante `socio_id`. El identificador de la tarjeta o pulsera deberá permitir distinguirla de las demás. No se vinculará directamente a una sede, para permitir una posible ampliación del acceso entre sedes. **Alcance:** esta funcionalidad se considera una posible ampliación posterior y no forma parte del acceso inicial mediante recepción. | Could |
+| US-12 | Como recepcionista, quiero comprobar que un socio tiene una contratación activa y vigente antes de registrar su entrada para evitar accesos no permitidos. **Datos consultados:** socio identificado, contrataciones asociadas, estado de la contratación y periodo de vigencia. **Relaciones:** se consultará el socio mediante `socio_id` y sus contrataciones mediante la relación con `socio_id`. **Comportamiento:** se permitirá registrar la entrada cuando se cumplan las condiciones de actividad y vigencia de la cuota. | Must |
+| US-13 | Como socio, quiero acceder al gimnasio utilizando mi tarjeta o pulsera identificativa para entrar de forma rápida y sencilla. **Comportamiento:** el sistema identificará al socio mediante la tarjeta o pulsera asociada a su registro y comprobará las condiciones de acceso definidas en US-12 antes de autorizar la entrada. **Alcance:** esta funcionalidad se considera una posible ampliación posterior y no forma parte del procedimiento inicial de acceso desde recepción. | Could |
+| US-14 | Como recepcionista, quiero buscar a un socio en el sistema mediante su NIF/NIE y registrar su entrada, previa comprobación de sus condiciones de acceso, para llevar un control de su asistencia al gimnasio. **Datos de la entrada:** `entrada_id`, `socio_id`, fecha y hora de entrada y `sede_id` donde se produce. **Relaciones:** la entrada estará asociada al socio y a la sede correspondiente. **Comportamiento:** antes de registrar la entrada, se comprobarán las condiciones de acceso definidas en US-12. El registro se realizará manualmente desde recepción. | Must |
 | US-15 | Como administrador, quiero desactivar una tarjeta o pulsera extraviada para impedir que pueda utilizarse para acceder al gimnasio. **Relaciones:** se identificará la tarjeta o pulsera mediante `tarjeta_id`. **Comportamiento:** se actualizará su estado para impedir que vuelva a utilizarse para identificar al socio. Se conservará el registro de la tarjeta o pulsera desactivada. | Could |
 | US-16 | Como administrador, quiero consultar el historial de accesos de los socios para conocer su asistencia al gimnasio. **Información:** socio, fecha y hora de entrada y sede en la que se produjo. **Relaciones:** se consultarán los registros de entrada asociados al socio mediante `socio_id` y a la sede mediante `sede_id`. Se conservará el historial de entradas. | Could |
 
-**Nota sobre US-14:** el registro manual de entradas desde recepción constituye la funcionalidad básica de control de acceso. La integración física con lectores de tarjetas o pulseras se abordará si el alcance y el tiempo disponible lo permiten.
+> **Nota sobre el alcance inicial:** se propone que el control de acceso de la primera versión se realice exclusivamente mediante búsqueda manual del socio desde recepción, comprobación de las condiciones de su cuota y registro de la entrada. La incorporación de tarjetas o pulseras y de lectores físicos se considera una posible ampliación posterior. Esta propuesta queda pendiente de validación y votación por parte del equipo.
 
 ## Fase 4 · Entrenadores, clases y reservas
 
 | ID | Historia de usuario | Prioridad |
 |---|---|---|
-| US-17 | Como administrador, quiero registrar entrenadores con sus datos personales y profesionales para gestionar el personal del gimnasio. **Datos propuestos:** `entrenador_id`, nombre, apellidos, NIF/NIE, teléfono, correo electrónico y especialidad o titulación profesional. **Relaciones:** cada entrenador estará asociado a una sede mediante `sede_id` en la primera versión. Esta relación podrá ampliarse en el futuro para permitir que un entrenador trabaje en varias sedes. | Could |
-| US-18 | Como administrador, quiero crear clases y actividades asignándoles un horario, una duración, un aforo y un entrenador para organizar la oferta del gimnasio. **Datos:** `clase_id`, nombre de la clase, fecha y hora, duración, aforo y `entrenador_id` del entrenador asignado. **Relaciones:** cada clase estará asociada a un entrenador existente y a una sede mediante `sede_id`, para identificar dónde se imparte. | Could |
-| US-19 | Como socio, quiero reservar una plaza en una clase para asegurar mi participación en la actividad. **Datos:** `reserva_id`, `socio_id`, `clase_id` y fecha de la reserva. **Relaciones:** cada reserva estará asociada a un socio existente y a una clase existente. El sistema conservará la relación entre ambos registros para poder consultar las reservas realizadas por cada socio y las plazas reservadas en cada clase. | Could |
+| US-17 | Como administrador, quiero registrar entrenadores con sus datos personales y profesionales para gestionar el personal del gimnasio. **Datos propuestos:** `entrenador_id`, nombre, apellidos, NIF/NIE, teléfono, correo electrónico y especialidad o titulación profesional. **Relaciones:** cada entrenador estará asociado a una única sede mediante `sede_id` en la primera versión. Esta relación podrá ampliarse en el futuro para permitir que un entrenador trabaje en varias sedes. | Must |
+| US-18 | Como administrador, quiero crear y gestionar clases y actividades asignándoles un horario, una duración, un aforo y un entrenador para organizar la oferta del gimnasio. **Datos:** `clase_id`, nombre de la clase, fecha y hora, duración, aforo y `entrenador_id` del entrenador asignado. **Relaciones:** cada clase estará asociada a un entrenador existente y a una sede mediante `sede_id`, para identificar dónde se imparte. **Alcance inicial:** se contempla la gestión de clases y su asignación a entrenadores y sedes, sin incluir las reservas anticipadas de plazas. | Must |
+| US-19 | Como socio, quiero reservar una plaza en una clase para asegurar mi participación en la actividad. **Datos:** `reserva_id`, `socio_id`, `clase_id` y fecha de la reserva. **Relaciones:** cada reserva estará asociada a un socio existente y a una clase existente. El sistema conservará la relación entre ambos registros para poder consultar las reservas realizadas por cada socio y las plazas reservadas en cada clase. **Alcance:** esta funcionalidad se considera una posible ampliación futura y no forma parte de la primera versión. | Future |
 
 ## Fase 5 · Gestión de varias sedes
 
@@ -70,19 +70,21 @@ Las historias describen las funcionalidades del sistema desde el punto de vista 
 
 Los siguientes puntos deben acordarse antes de implementar las historias correspondientes. No se consideran requisitos aprobados todavía.
 
-1. **Datos de socios:** determinar qué campos son obligatorios y cuáles opcionales. Confirmar también si se permitirá modificar el NIF/NIE.
+## Consideraciones pendientes de validación del equipo
+
+Los siguientes puntos deben acordarse antes de implementar las historias correspondientes. No se consideran requisitos aprobados todavía.
+
+1. **Datos de socios:** determinar qué campos serán obligatorios y cuáles opcionales. Confirmar también si se permitirá modificar el NIF/NIE.
 2. **Datos de entrenadores:** validar los campos personales y profesionales propuestos y decidir si se necesita registrar más información.
-3. **Sedes y socios:** en la primera versión cada socio tendrá una única sede de referencia. En una futura ampliación podrá acceder a otras sedes sin necesidad de cambiar su sede de referencia.
-4. **Sedes y entrenadores:** en la primera versión cada entrenador tendrá una única sede. Si se amplía el modelo, se podrá sustituir esa relación por una relación muchos a muchos mediante una tabla intermedia.
-5. **Planes de cuotas:** serán comunes a todas las sedes. No se asociarán directamente a una sede.
-6. **Contrataciones:** se conservará la sede donde se formalizó cada contratación. Confirmar si esta información es necesaria desde la primera versión.
-7. **Pagos:** confirmar si se admitirán pagos parciales, varios pagos para una misma contratación o devoluciones. La historia actual solo contempla registrar el importe abonado y la fecha.
-8. **Estados de las cuotas:** definir las condiciones exactas para pasar de pendiente de pago a activa, de activa a vencida y a cancelada.
-9. **Baja de socios:** decidir qué ocurre con las contrataciones activas y las reservas cuando se da de baja a un socio.
-10. **Control de acceso:** definir si un socio puede tener varias tarjetas o pulseras activas y qué ocurre cuando se desactiva una.
-11. **Acceso entre sedes:** en una futura ampliación se deberá permitir comprobar las condiciones de acceso independientemente de la sede de referencia del socio.
-12. **Reservas:** definir si un socio puede reservar varias plazas, si puede cancelar una reserva y qué ocurre cuando se alcanza el aforo máximo.
-13. **Sedes y clases:** cada clase estará asociada a una sede. La asignación de entrenadores a varias sedes podrá incorporarse cuando se amplíe el modelo.
+3. **Planes de cuotas:** validar las tres modalidades de duración propuestas: mensual, trimestral y anual.
+4. **Control de acceso:** someter a votación la propuesta de utilizar exclusivamente el registro manual desde recepción en la primera versión, sin incorporar todavía tarjetas, pulseras ni lectores físicos.
+5. **Alcance de la primera versión:** validar la inclusión de la gestión de entrenadores y clases, así como las prioridades propuestas para las historias US-12, US-14, US-17 y US-18.
+6. **Pagos:** confirmar si se admitirán pagos parciales, varios pagos para una misma contratación o devoluciones. Las historias actuales contemplan registrar el importe abonado y la fecha.
+7. **Estados de las cuotas:** definir las condiciones exactas para pasar de pendiente de pago a activa, de activa a vencida y a cancelada.
+8. **Baja de socios:** decidir qué ocurre con las contrataciones activas cuando se da de baja a un socio y qué restricciones se aplicarán a su registro.
+9. **Acceso entre sedes:** en una futura ampliación se deberá permitir que un socio acceda a distintas sedes sin necesidad de cambiar su sede de referencia.
+10. **Tarjetas y pulseras:** si se incorporan en una futura ampliación, definir si un socio podrá tener varias tarjetas o pulseras activas y qué ocurrirá cuando se desactive una.
+11. **Reservas:** si se incorporan en una futura ampliación, definir si un socio puede reservar varias plazas, si puede cancelar una reserva y qué ocurre cuando se alcanza el aforo máximo.
 
 ---
 
@@ -92,6 +94,7 @@ Los siguientes puntos deben acordarse antes de implementar las historias corresp
 |---|---|---|
 | 1.0 | 2026-11-24 | Incorporación de la primera versión de las historias de usuario al repositorio del proyecto. |
 | 1.1 | 2026-11-26 | Actualización de las historias de usuario, ampliación de sus descripciones y definición de relaciones con las entidades del modelo de datos. Cambios integrados en `develop` mediante el PR #7. |
+| 1.2 | 2026-11-30 | Actualización del alcance funcional y las prioridades propuestas de las historias de usuario. Se ajustan los criterios generales del modelo, el registro de sedes, las modalidades de cuotas, el control de acceso manual, la gestión de entrenadores y clases y las reservas como posible ampliación futura. Se revisan las consideraciones pendientes de validación del equipo. |
 
 
 
