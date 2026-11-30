@@ -133,12 +133,3 @@ Este desplegará tres contenedores:
 - Aplicación web phpMyAdmin, usada como herramienta cliente del motor de base de datos.
 - Aplicación API REST, nuestra aplicación API.
 
----
-
-## Utilidades
-
-Generar contraseñas difíciles:
-
-```
-uv run --project gym python3 -c "from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())"
-```
