@@ -18,7 +18,7 @@ Comprobar la instalación de `uv`:
 uv --version
 ```
 
-De esta forma tienes instalada la herramienta `uv`.
+De esta forma, tienes instalada la herramienta `uv`.
 
 ---
 
@@ -38,7 +38,7 @@ cp .env.example .env
 
 Abra y edite el archivo `.env`, al menos tres variables que a continuación describo:
 
-El *Secret Key* del setting de Django
+La *Secret Key* del setting de Django
 
 ```
 SECRET_KEY=your-secret-key-here
@@ -62,10 +62,9 @@ Para generar contraseñas difíciles para los tres valores anteriores, ejecute e
 uv run python3 -c "from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())"
 ```
 
-Ejecute al menos 3 veces, para generar tres contraseñas difíciles para cada valor.
+Ejecute al menos 3 veces para generar tres (03) contraseñas difíciles para cada valor.
 
 **IMPORTANTE:** Para usar con Docker: si la clave contiene '$', escápalo como '$$' en este fichero.
-
 
 Crear scripts de migraciones de las clases modelo de Django:
 ```
@@ -77,7 +76,7 @@ Ejecutar scripts de migraciones de las clases modelo de Django:
 uv run python manage.py migrate
 ```
 
-De esta forma creaste la base de datos con la estructura de tablas por defecto.
+De esta forma, creaste la base de datos con la estructura de tablas por defecto.
 
 ## Gestión de usuarios
 
@@ -94,7 +93,7 @@ Cambiar contraseña del usuario administrador de Django:
 uv run python manage.py changepassword admin
 ```
 
-De esta forma creaste el usuario administrador de Django y actualizaste su contraseña.
+De esta forma, creaste el usuario administrador de Django y actualizaste su contraseña.
 
 ---
 
@@ -110,7 +109,7 @@ Ejecutar el proyecto Django:
 uv run python manage.py runserver
 ```
 
-De esta forma tienes ejecutando al mismo tiempo dos aplicaciones:
+De esta forma, tienes ejecutándose al mismo tiempo dos aplicaciones:
 
 - Interfaz administrativa de Django http://localhost:8000/admin
 - Aplicación GYM REST API http://localhost:8000/api/docs
@@ -134,7 +133,7 @@ Ejecutar una prueba `pytest` del endpoint `/hello` del proyecto:
 uv run pytest tests/test_hello.py
 ```
 
-De esta forma ejecutaste los tests unitareos de `pytest` de proyecto Django.
+De esta forma, ejecutaste los tests unitarios de `pytest` del proyecto de Django.
 
 ---
 
@@ -155,4 +154,18 @@ Este desplegará tres contenedores:
   - Interfaz administrativa de Django http://localhost:8080/admin
   - Aplicación GYM REST API http://localhost:8000/api/docs
 
-De esta forma desplegaste los contenedores Docker necesarios para probar el proyecto Django.
+De esta forma, desplegaste los contenedores de Docker necesarios para probar el proyecto de Django.
+
+---
+
+## Exportar OpenAPI Schema
+
+Opcionalmente, puedes exportar **OpenAPI Schema**, sin necesidad de tener un servidor en funcionamiento:
+
+```
+uv run python manage.py export_openapi_schema --api config.urls.api --output schema.json --indent 2
+```
+
+De esta forma, se genera el archivo `schema.json` con el **OpenAPI Schema**.
+
+
