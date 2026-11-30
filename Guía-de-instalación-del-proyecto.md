@@ -117,9 +117,19 @@ De esta forma tienes ejecutando al mismo tiempo dos aplicaciones:
 
 ## Ejecutar pruebas
 
-Ejecutar pruebas con `pytest`:
+Ejecutar todas las pruebas con `pytest` del proyecto:
+```
+uv run pytest gym/tests/ -q
+```
+
+Ejecutar una prueba `pytest` de la configuración del proyecto:
 ```
 uv run pytest tests/test_config.py
+```
+
+Ejecutar una prueba `pytest` del endpoint `/hello` del proyecto:
+```
+uv run pytest tests/test_hello.py
 ```
 
 ---
