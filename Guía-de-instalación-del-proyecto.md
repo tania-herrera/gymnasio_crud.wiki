@@ -55,11 +55,17 @@ Usuario administrador del motor de base de datos:
 ```
 DB_ROOT_PASSWORD = "my-root-password"
 ```
-Generar contraseñas difíciles:
+
+Para generar contraseñas difíciles para los tres valores anteriores, ejecute el siguiente comando:
 
 ```
 uv run --project gym python3 -c "from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())"
 ```
+
+Ejecute al menos 3 veces, para generar tres contraseñas difíciles para cada valor.
+
+**IMPORTANTE:** Para usar con Docker: si la clave contiene '$', escápalo como '$$' en este fichero.
+
 
 Crear scripts de migraciones de las clases modelo de Django:
 ```
