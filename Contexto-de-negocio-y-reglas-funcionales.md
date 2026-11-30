@@ -1,14 +1,14 @@
 
 # Contexto de negocio y reglas funcionales
 
-> **Versión:** 1.1 · 2026-11-27  
+> **Versión:** 1.2 · 2026-11-30  
 > **Estado:** Propuesta pendiente de revisión y aprobación del equipo.
 
 ## 1. Contexto del negocio
 
 El proyecto consiste en desarrollar un sistema de gestión para un gimnasio mediante una API REST y una base de datos relacional.
 
-El sistema permitirá administrar la información del gimnasio, sus sedes, socios, planes de cuotas, contrataciones, pagos, entrenadores, clases y, posteriormente, el control de acceso y otras funcionalidades.
+El sistema permitirá administrar la información del gimnasio, sus sedes, socios, planes de cuotas, contrataciones, pagos, entrenadores, clases y el control de acceso mediante registro manual desde recepción. La integración con dispositivos físicos y otras funcionalidades podrán valorarse como ampliaciones posteriores.
 
 La primera versión se desarrollará considerando una única sede operativa. No obstante, el modelo de datos incluirá una entidad `Sede` para identificar la ubicación del gimnasio y establecer las relaciones correspondientes.
 
@@ -115,9 +115,9 @@ Queda pendiente definir las reglas exactas de transición entre estados, así co
 
 ## 6. Control de acceso y asistencia
 
-En la primera versión, el registro de acceso se realizará manualmente desde recepción.
+Como propuesta para la primera versión, se plantea que el registro de acceso se realice exclusivamente de forma manual desde recepción.
 
-El procedimiento consistirá en:
+El procedimiento propuesto consistirá en:
 
 1. Buscar al socio en el sistema mediante su NIF/NIE.
 2. Comprobar que tiene una contratación activa y vigente.
@@ -132,11 +132,12 @@ Cada registro de entrada conservará:
 
 El sistema conservará el historial de entradas para permitir consultar la asistencia de los socios.
 
-> **Nota:** La integración con lectores físicos de tarjetas o pulseras podrá valorarse como una mejora posterior, en función del tiempo disponible y del alcance de la primera entrega.
+> **Nota:** La incorporación de tarjetas o pulseras identificativas y de lectores físicos se considera una posible ampliación posterior. La propuesta de utilizar exclusivamente el registro manual en la primera versión queda pendiente de validación y votación por parte del equipo.
+
 
 ## 7. Entrenadores y clases
 
-La primera versión contempla la gestión de entrenadores y clases.
+La propuesta para la primera versión contempla la gestión de entrenadores y clases, cuya inclusión en el alcance inicial queda pendiente de validación por parte del equipo.
 
 ### 7.1. Entrenadores
 
@@ -208,9 +209,9 @@ Los siguientes aspectos requieren revisión y acuerdo del equipo:
 6. Confirmar los campos obligatorios y opcionales de socios y entrenadores.
 7. Validar los atributos y relaciones definitivos de la entidad `Sede`.
 8. Confirmar los campos y reglas de las clases y el control de aforo.
-9. Definir las condiciones de acceso y gestión de tarjetas o pulseras.
-10. Revisar las prioridades de las historias de entrenadores y clases para alinearlas con el alcance acordado.
-11. Confirmar la planificación de las funcionalidades según el tiempo disponible.
+9. Someter a votación la propuesta de utilizar exclusivamente el registro manual desde recepción en la primera versión, dejando las tarjetas, pulseras y lectores físicos para una posible ampliación posterior.
+10. Validar la inclusión de la gestión de entrenadores y clases en el alcance inicial y confirmar las prioridades propuestas para sus historias de usuario.
+11. Revisar la planificación de las funcionalidades según el tiempo disponible.
 
 ---
 ## 11. Historial de cambios
@@ -219,6 +220,8 @@ Los siguientes aspectos requieren revisión y acuerdo del equipo:
 |---|---|---|
 | 1.0 | 2026-11-25 | Primera elaboración del contexto de negocio y las reglas funcionales. |
 | 1.1 | 2026-11-27 | Se incorporan las modalidades de cuota mensual, trimestral y anual como propuesta; se aclara la inclusión de la entidad `Sede` con una única sede operativa inicial; se concretan las relaciones de socios, entrenadores, clases, contrataciones y entradas con la sede; se contempla la gestión de clases en la primera versión y se dejan las reservas como posible ampliación futura. |
+| 1.2 | 2026-11-30 | Se ajusta la descripción del control de acceso para distinguir el registro manual desde recepción de la posible integración futura con tarjetas, pulseras y lectores físicos. Se aclara que la inclusión de entrenadores y clases en la primera versión es una propuesta pendiente de validación. Se actualizan los aspectos pendientes de validación del equipo. |
+
 
 
 
