@@ -47,13 +47,13 @@ SECRET_KEY=your-secret-key-here
 Usuario de conexión de la API al motor de base de datos:
 
 ```
-DB_PASSWORD = "my-user-password"
+DB_PASSWORD=my-user-password
 ```
 
 Usuario administrador del motor de base de datos:
 
 ```
-DB_ROOT_PASSWORD = "my-root-password"
+DB_ROOT_PASSWORD=my-root-password
 ```
 
 Para generar contraseñas difíciles para los tres valores anteriores, ejecute el siguiente comando:
