@@ -12,13 +12,17 @@ Para el sistema operativo Windows:
 powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
 ```
 
+Comprobar la instalación de `uv`:
+
 ```
 uv --version
 ```
 
+De esta forma tienes instalada la herramienta `uv`.
+
 ---
 
-## Crear base de datos proyecto Django
+## Crear base de datos
 
 Acceder al directorio del proyecto `gym`:
 
@@ -75,6 +79,22 @@ Ejecutar pruebas con `pytest`:
 ```
 uv run pytest tests/test_config.py
 ```
+
+---
+
+## Despliegue del stack
+
+Para desplegar toda la instalación en un entorno de desarrollo, se usa la tecnología de contenedores Docker:
+
+```
+docker compose up -d
+```
+
+Este desplegará tres contenedores:
+
+- Servidor MySQL 8, usado como motor de base de datos.
+- Aplicación web phpMyAdmin, usada como herramienta cliente del motor de base de datos.
+- Aplicación API REST, nuestra aplicación API.
 
 ---
 
