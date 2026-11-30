@@ -1,5 +1,9 @@
 # Registro de decisiones del proyecto
 
+> **Estado:** documento de referencia para el seguimiento de requisitos, acuerdos y decisiones pendientes del equipo.
+>
+> **Versión 1.1 · 2026-11-30**
+
 ## 1. Propósito
 
 Este documento centraliza los requisitos oficiales, las decisiones acordadas por el equipo y los asuntos pendientes de validación del proyecto **Gymnasio CRUD**.
@@ -44,7 +48,7 @@ En esta tabla se registran los acuerdos que el equipo ya ha establecido.
 | DEC-003 | Responsabilidad sobre historias de usuario | Definido | Cada integrante será responsable de sus historias de usuario de principio a fin. La asignación concreta de historias todavía está pendiente. |
 | DEC-004 | Estructura de ramas de Git | Definido | Se utilizarán `main` como rama principal y `develop` como rama de integración. Cada historia se desarrollará en su propia rama, siguiendo la convención de nombres establecida por el equipo. |
 | DEC-005 | Flujo de Pull Requests | Definido | Los cambios se integrarán mediante Pull Requests hacia `develop`, con revisión de otro integrante. La integración final en `main` seguirá el procedimiento de revisión establecido. |
-| DEC-006 | Alcance inicial: una sede | Definido | La primera versión del sistema se desarrollará considerando un único gimnasio o sede. El diseño podrá contemplar una futura ampliación multi-sede, pero esta funcionalidad no se considera automáticamente parte de la primera entrega. |
+| DEC-006 | Alcance inicial: una sede | Definido | La primera versión del sistema se desarrollará para un único gimnasio con una sola sede operativa. El modelo de datos incluirá una entidad y tabla `Sede`, aunque inicialmente solo se registrará y gestionará una sede. El diseño podrá contemplar una futura ampliación a varias sedes, pero esta funcionalidad no forma parte automáticamente de la primera entrega. |
 | DEC-007 | Centralización de la documentación en GitHub Wiki | Definido | La documentación se centralizará en la Wiki del repositorio. El trabajo contempla trasladar los documentos existentes, actualizar sus contenidos cuando sea necesario, organizar las páginas, mantener enlaces internos y evitar duplicidades. La migración no supone modificar por sí misma los requisitos ni aprobar nuevos acuerdos. |
 | DEC-008 | Fechas e hitos del proyecto | Definido | El cierre interno del desarrollo se establece para el 16/12/2026. La entrega oficial y la presentación del proyecto tendrán lugar el 17/12/2026. |
 
@@ -62,12 +66,19 @@ El flujo de trabajo acordado contempla:
 
 Las reglas de protección configuradas en GitHub complementan este procedimiento.
 
+
 **DEC-006. Alcance inicial de una sede**
 
-- La primera versión contempla una única sede.
-- El diseño puede considerar una futura ampliación para gestionar varias sedes.
-- La posibilidad de ampliar el sistema no implica desarrollar toda la funcionalidad multi-sede en la primera entrega.
-- La entidad o tabla `Sede`, si se mantiene en el modelo de datos, deberá ser coherente con el alcance aprobado.
+- La primera versión contempla una única sede operativa.
+- El modelo de datos incluirá una entidad y tabla `Sede`, aunque inicialmente solo se registrará y gestionará una sede.
+- Cada socio tendrá una sede de referencia.
+- Cada entrenador estará asociado a una única sede en la primera versión.
+- Las contrataciones conservarán la sede en la que se formalizaron mediante `sede_contratacion_id`.
+- Las clases estarán asociadas a la sede donde se imparten.
+- Los registros de entrada conservarán la sede donde se produce cada acceso.
+- Los planes de cuotas serán comunes a todas las sedes y no estarán asociados directamente a una sede.
+- El diseño podrá contemplar una futura ampliación a varias sedes, pero esta funcionalidad no forma parte automáticamente de la primera entrega.
+
 
 **DEC-007. Migración de documentación a la Wiki**
 
@@ -109,8 +120,8 @@ Las claves se asignan desde su creación y se conservan aunque la decisión camb
 | DEC-009 | Sistema gestor de base de datos | Pendiente de validación | Se ha propuesto MySQL porque está instalado y disponible para el equipo. Falta confirmar formalmente su adopción y establecer una configuración común de desarrollo. |
 | DEC-010 | Uso de Docker | Pendiente de validación | Se ha probado Docker Desktop para trabajar con MySQL. Falta decidir si Docker formará parte del entorno común y establecer el procedimiento de configuración para todos los integrantes. |
 | DEC-011 | Nivel de alcance del proyecto | Pendiente de validación | El nivel objetivo es Medio. Falta validar los criterios concretos de evaluación y los entregables necesarios para alcanzar ese nivel. |
-| DEC-012 | Alcance funcional de la primera entrega | Pendiente de validación | Las historias de usuario están documentadas, pero falta determinar cuáles formarán parte de la primera versión, sus prioridades, criterios de aceptación y dependencias. |
-| DEC-013 | Modelo de datos definitivo | Pendiente de validación | El modelo está en revisión. Se deben validar entidades, atributos, claves primarias y foráneas, relaciones, cardinalidades y coherencia con las historias de usuario y el alcance de una sede. |
+| DEC-012 | Alcance funcional de la primera entrega | Pendiente de validación | Las historias de usuario se han revisado y se ha elaborado una propuesta de alcance para la primera versión. Se propone incluir la configuración y gestión de una sede, socios, planes de cuotas, contrataciones, pagos, control de acceso manual desde recepción y gestión de entrenadores y clases. Queda pendiente validar las prioridades y el alcance definitivo. También debe someterse a votación que el acceso inicial sea exclusivamente manual, dejando las tarjetas, pulseras y lectores físicos para una posible ampliación. Las reservas anticipadas de clases quedan fuera de la propuesta inicial. |
+| DEC-013 | Modelo de datos definitivo | Pendiente de validación | El modelo está en revisión. Se deben validar las entidades, atributos, claves primarias y foráneas, relaciones y cardinalidades. La propuesta contempla la entidad `Sede` desde la primera versión, con una única sede operativa; las relaciones de socios, entrenadores, contrataciones, clases y entradas con sus respectivas sedes; y planes de cuotas comunes a todas las sedes. También deberá comprobarse la coherencia del modelo con el alcance funcional y las historias de usuario. |
 | DEC-014 | Asignación de historias de usuario | Pendiente de validación | Las historias están documentadas, pero todavía falta distribuirlas entre los cuatro integrantes. La asignación deberá considerar prioridades, dependencias, complejidad y tiempo disponible, respetando la responsabilidad individual de principio a fin. |
 | DEC-015 | Estructura técnica definitiva del proyecto | Pendiente de validación | Aunque Django + Django Ninja ya está definido, falta concretar la organización de aplicaciones y módulos, configuración de entornos, variables de entorno, dependencias, instalación y procedimiento de migraciones. |
 
@@ -148,10 +159,14 @@ Será necesario contrastar el nivel objetivo con:
 
 Para establecer el alcance será necesario:
 
-- Revisar las prioridades de las historias de usuario.
-- Identificar las funcionalidades imprescindibles.
-- Revisar los criterios de aceptación.
-- Comprobar las dependencias entre historias.
+- Validar las funcionalidades propuestas para la primera versión.
+- Confirmar las prioridades de las historias de usuario.
+- Someter a votación la propuesta de utilizar exclusivamente el registro manual desde recepción para el control de acceso inicial.
+- Confirmar si las tarjetas, pulseras y lectores físicos quedan fuera de la primera versión.
+- Validar la inclusión de la gestión de entrenadores y clases.
+- Confirmar que las reservas anticipadas de clases quedan fuera del alcance inicial.
+- Validar las modalidades de duración de los planes de cuotas propuestas: mensual, trimestral y anual.
+- Revisar los criterios de aceptación y las dependencias entre historias.
 - Ajustar el alcance al tiempo disponible.
 - Confirmar qué funcionalidades quedan fuera de la primera versión.
 
@@ -163,11 +178,19 @@ La revisión deberá comprobar:
 - Atributos de cada entidad.
 - Claves primarias y foráneas.
 - Relaciones y cardinalidades.
+- Inclusión de la entidad y tabla `Sede` desde la primera versión.
+- Relación de los socios con su sede de referencia.
+- Relación de los entrenadores con una única sede en la primera versión.
+- Relación de las clases con el entrenador asignado y la sede donde se imparten.
+- Registro de la sede de formalización de cada contratación.
+- Registro de la sede donde se produce cada entrada.
+- Planes de cuotas comunes a todas las sedes.
 - Coherencia con las historias de usuario.
-- Coherencia con el alcance inicial de una única sede.
+- Coherencia con el alcance inicial de una única sede operativa.
 - Consistencia de la terminología utilizada.
 
 La presencia de una entidad en una historia de usuario o en una propuesta de modelo no implica automáticamente que su implementación esté aprobada para la primera entrega.
+
 
 **DEC-014. Asignación de historias de usuario**
 
@@ -215,6 +238,7 @@ No se reutilizarán claves de decisiones anteriores.
 | Versión | Fecha | Cambios |
 |---|---|---|
 | 1.0 | 27/11/2026 | Creación del registro inicial de requisitos, decisiones y pendientes. |
+| 1.1 | 2026-11-30 | Actualización del alcance inicial de una sede y precisión de los criterios relacionados con la entidad `Sede`. Ampliación de las decisiones pendientes sobre el alcance funcional de la primera entrega y el modelo de datos, incorporando las propuestas de control de acceso manual, gestión de entrenadores y clases y modalidades de cuotas. |
 
 
 ---
