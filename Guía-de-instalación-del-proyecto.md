@@ -30,6 +30,37 @@ Acceder al directorio del proyecto `gym`:
 cd gym/
 ```
 
+Crear archivo .env:
+
+```
+cp .env.example .env
+```
+
+Abra y edite el archivo `.env`, al menos tres variables que a continuación describo:
+
+El *Secret Key* del setting de Django
+
+```
+SECRET_KEY=your-secret-key-here
+```
+
+Usuario de conexión de la API al motor de base de datos:
+
+```
+DB_PASSWORD = "my-user-password"
+```
+
+Usuario administrador del motor de base de datos:
+
+```
+DB_ROOT_PASSWORD = "my-root-password"
+```
+Generar contraseñas difíciles:
+
+```
+uv run --project gym python3 -c "from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())"
+```
+
 Crear scripts de migraciones de las clases modelo de Django:
 ```
 uv run python manage.py makemigrations
