@@ -94,6 +94,8 @@ Cambiar contraseña del usuario administrador de Django:
 uv run python manage.py changepassword admin
 ```
 
+De esta forma creaste el usuario administrador de Django y actualizaste su contraseña.
+
 ---
 
 ## Ejecutar aplicación
@@ -132,6 +134,8 @@ Ejecutar una prueba `pytest` del endpoint `/hello` del proyecto:
 uv run pytest tests/test_hello.py
 ```
 
+De esta forma ejecutaste los tests unitareos de `pytest` de proyecto Django.
+
 ---
 
 ## Despliegue del stack
@@ -151,3 +155,4 @@ Este desplegará tres contenedores:
   - Interfaz administrativa de Django http://localhost:8080/admin
   - Aplicación GYM REST API http://localhost:8000/api/docs
 
+De esta forma dedplegaste los contenedores necesarios para probar el proyecto Django.
