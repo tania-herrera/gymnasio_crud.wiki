@@ -1,5 +1,3 @@
-Tutorial de creación del proyecto
-
 ## Instaar uv
 
 Para el sistema operativo MacOS / Linux:
@@ -37,12 +35,12 @@ Sincronizar versiones:
 uv sync
 ```
 
-Crear projecto Django:
+Crear proyecto Django:
 ```
 uv run django-admin startproject config .
 ```
 
-Crear scripts de migraciones de las clases modelos de Django:
+Crear scripts de migraciones de las clases modelo de Django:
 ```
 uv run python manage.py makemigrations
 ```
@@ -69,7 +67,7 @@ Ejecutar comprobaciones de configuraciones del proyecto Django:
 uv run python manage.py check
 ```
 
-Ejecutar proyecto Django:
+Ejecutar el proyecto Django:
 ```
 uv run python manage.py runserver
 ```
@@ -145,7 +143,7 @@ Ejecutar comprobaciones de configuraciones del proyecto Django:
 uv run python manage.py check
 ```
 
-Ejecutar proyecto Django:
+Ejecutar el proyecto Django:
 ```
 uv run python manage.py runserver
 ```
@@ -167,7 +165,7 @@ Ejecutar comprobaciones de configuraciones del proyecto Django:
 uv run python manage.py check
 ```
 
-Ejecutar proyecto Django:
+Ejecutar el proyecto Django:
 ```
 uv run python manage.py runserver
 ```
@@ -189,7 +187,7 @@ Ejecutar comprobaciones de configuraciones del proyecto Django:
 uv run python manage.py check
 ```
 
-Ejecutar proyecto Django:
+Ejecutar el proyecto Django:
 ```
 uv run python manage.py runserver
 ```
@@ -233,7 +231,7 @@ Ejecutar comprobaciones de configuraciones del proyecto Django:
 uv run python manage.py check
 ```
 
-Ejecutar proyecto Django:
+Ejecutar el proyecto Django:
 ```
 uv run python manage.py runserver
 ```
@@ -255,12 +253,12 @@ Sincronizar versiones:
 uv sync
 ```
 
-Ejecutar comprobaciones de configuraciones del proyecto Django:
+Ejecutar comprobaciones de configuración del proyecto Django:
 ```
 uv run python manage.py check
 ```
 
-Ejecutar proyecto Django:
+Ejecutar el proyecto Django:
 ```
 uv run python manage.py runserver
 ```
@@ -278,7 +276,7 @@ Sincronizar versiones:
 uv sync
 ```
 
-Ejecutar proyecto Django:
+Ejecutar el proyecto Django:
 ```
 uv run python manage.py runserver
 ```
