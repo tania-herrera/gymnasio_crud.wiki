@@ -87,7 +87,7 @@ uv run pytest tests/test_config.py
 Para desplegar toda la instalación en un entorno de desarrollo, se usa la tecnología de contenedores Docker:
 
 ```
-docker compose up -d
+cd .. && docker compose up -d
 ```
 
 Este desplegará tres contenedores:
