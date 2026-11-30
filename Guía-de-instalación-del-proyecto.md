@@ -59,7 +59,7 @@ DB_ROOT_PASSWORD=my-root-password
 Para generar contraseñas difíciles para los tres valores anteriores, ejecute el siguiente comando:
 
 ```
-uv run --project gym python3 -c "from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())"
+uv run python3 -c "from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())"
 ```
 
 Ejecute al menos 3 veces, para generar tres contraseñas difíciles para cada valor.
