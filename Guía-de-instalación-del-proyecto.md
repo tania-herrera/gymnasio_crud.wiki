@@ -172,6 +172,7 @@ Este desplegará tres contenedores:
 - Aplicación API REST, nuestra aplicación API.
   - Interfaz administrativa de Django http://localhost:8080/admin
   - Aplicación GYM REST API http://localhost:8000/api/docs
+  - Especificación OpenAPI de GYM REST API http://localhost:8000/api/openapi.json
 
 De esta forma, desplegaste los contenedores de Docker necesarios para probar el proyecto de Django.
 
