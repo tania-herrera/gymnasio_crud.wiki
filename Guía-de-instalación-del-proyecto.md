@@ -131,6 +131,7 @@ De esta forma, tienes ejecutándose al mismo tiempo dos aplicaciones:
 
 - Interfaz administrativa de Django http://localhost:8000/admin
 - Aplicación GYM REST API http://localhost:8000/api/docs
+- http://localhost:8000/api/openapi.json
 
 ---
 
