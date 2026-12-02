@@ -1,4 +1,4 @@
-## Instaar uv
+## Instalar uv
 
 Para el sistema operativo MacOS / Linux:
 
@@ -19,6 +19,30 @@ uv --version
 ```
 
 De esta forma, tienes instalada la herramienta `uv`.
+
+---
+
+## Instalar Python 3.13
+
+Instalar el intérprete de Python versión `3.13` para la ejecución del proyecto:
+
+```
+uv python install 3.13
+```
+
+De esta forma, tienes instalada la versión `3.13` del intérprete de Python.
+
+---
+
+## Crear entorno virtual
+
+Luego de instalar el intérprete de Python versión `3.13` debes crear un entorno virtual para la ejecución del proyecto:
+
+```
+uv venv --python 3.13
+```
+
+De esta forma, tienes creado un entorno virtual para la ejecución del proyecto.
 
 ---
 
