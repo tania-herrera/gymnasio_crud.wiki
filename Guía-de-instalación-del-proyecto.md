@@ -66,12 +66,6 @@ De esta forma, tienes instalados los hooks `pre-commit` para el repositorio `git
 
 ## Crear base de datos
 
-Acceder al directorio del proyecto `gym`:
-
-```
-cd gym/
-```
-
 Crear archivo .env:
 
 ```
@@ -108,12 +102,20 @@ Ejecute al menos 3 veces para generar tres (03) contraseñas difíciles para cad
 
 **IMPORTANTE:** Para usar con Docker: si la clave contiene '$', escápalo como '$$' en este fichero.
 
+Acceder al directorio del proyecto `gym`:
+
+```
+cd gym/
+```
+
 Crear scripts de migraciones de las clases modelo de Django:
+
 ```
 uv run python manage.py makemigrations
 ```
 
 Ejecutar scripts de migraciones de las clases modelo de Django:
+
 ```
 uv run python manage.py migrate
 ```
@@ -123,6 +125,7 @@ De esta forma, creaste la base de datos con la estructura de tablas por defecto.
 ## Gestión de usuarios
 
 Crear usuario administrador de Django:
+
 ```
 uv run python manage.py createsuperuser \
     --username admin \
@@ -131,6 +134,7 @@ uv run python manage.py createsuperuser \
 ```
 
 Cambiar contraseña del usuario administrador de Django:
+
 ```
 uv run python manage.py changepassword admin
 ```
@@ -141,12 +145,14 @@ De esta forma, creaste el usuario administrador de Django y actualizaste su cont
 
 ## Ejecutar aplicación
 
-Ejecutar comprobaciones de configuraciones del proyecto Django:
+Ejecutar comprobaciones de configuración del proyecto Django:
+
 ```
 uv run python manage.py check
 ```
 
 Ejecutar el proyecto Django:
+
 ```
 uv run python manage.py runserver
 ```
@@ -162,16 +168,19 @@ De esta forma, tienes ejecutándose al mismo tiempo dos aplicaciones:
 ## Ejecutar pruebas
 
 Ejecutar todas las pruebas con `pytest` del proyecto:
+
 ```
 uv run pytest gym/tests/ -q
 ```
 
 Ejecutar una prueba `pytest` de la configuración del proyecto:
+
 ```
 uv run pytest tests/test_config.py
 ```
 
 Ejecutar una prueba `pytest` del endpoint `/hello` del proyecto:
+
 ```
 uv run pytest tests/test_hello.py
 ```
