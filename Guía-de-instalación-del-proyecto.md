@@ -66,7 +66,7 @@ De esta forma, tienes instalados los hooks `pre-commit` para el repositorio `git
 
 ## Crear base de datos
 
-Crear archivo .env:
+Crear el archivo `.env` en base al archivo `.env.example` del proyecto:
 
 ```
 cp .env.example .env
@@ -199,8 +199,8 @@ cd .. && docker compose up -d
 
 Este desplegará tres contenedores:
 
-- Servidor MySQL 8, usado como motor de base de datos.
-- Aplicación web phpMyAdmin, usada como herramienta cliente del motor de base de datos.
+- Servidor MySQL 8, utilizado como motor de base de datos.
+- Aplicación web phpMyAdmin, utilizada como el cliente del motor de base de datos.
   - Interfaz de phpMyAdmin http://localhost:8080/phpmyadmin
 - Aplicación API REST, nuestra aplicación API.
   - Interfaz administrativa de Django http://localhost:8080/admin
