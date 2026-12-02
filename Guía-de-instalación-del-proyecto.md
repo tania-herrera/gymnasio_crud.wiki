@@ -64,7 +64,7 @@ De esta forma, tienes instalados los hooks `pre-commit` para el repositorio `git
 
 ---
 
-## Crear base de datos
+## Crear archivo .env
 
 Crear el archivo `.env` en base al archivo `.env.example` del proyecto:
 
@@ -101,6 +101,12 @@ uv run python3 -c "from django.core.management.utils import get_random_secret_ke
 Ejecute al menos 3 veces para generar tres (03) contraseñas difíciles para cada valor.
 
 **IMPORTANTE:** Para usar con Docker: si la clave contiene '$', escápalo como '$$' en este fichero.
+
+De esta forma, has creado el archivo `.env` utilizado tanto para la ejecución del proyecto como para la ejecución en `Docker`.
+
+---
+
+## Crear base de datos
 
 Acceder al directorio del proyecto `gym`:
 
