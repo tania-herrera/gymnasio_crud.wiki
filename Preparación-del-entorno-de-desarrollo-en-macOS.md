@@ -127,7 +127,7 @@ Antes de pasar al documento principal, verifica:
 - [ ] `uv --version` funciona desde la terminal integrada.
 - [ ] `uv python find 3.13` localiza Python 3.13 o se instaló mediante `uv python install 3.13`.
 
-Cuando completes esta lista, continúa en la **sección 2** de [01. Instalación y puesta en marcha de Gymnasio CRUD](01_instalacion_puesta_en_marcha_gymnasio_crud.md). El clonado, la sincronización de dependencias, `.env` y Docker Compose están centralizados en ese documento.
+Cuando completes esta lista, continúa en la **sección 2** de [Instalación y puesta en marcha de Gymnasio CRUD](Instalación-y-puesta-en-marcha-de-Gymnasio-CRUD). El clonado, la sincronización de dependencias, `.env` y Docker Compose están centralizados en ese documento.
 
 
 ## 8. Historial de cambios
