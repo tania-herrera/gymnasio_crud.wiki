@@ -30,7 +30,7 @@
 Antes de continuar con la sección 2, prepara tu equipo siguiendo la guía que corresponda:
 
 - **Windows:** [Preparación del entorno de desarrollo en Windows](preparacion_entorno_windows.md). El entorno principal de desarrollo será Ubuntu mediante WSL2.
-- **macOS:** [Preparación del entorno de desarrollo en macOS](preparacion_entorno_macos.md). Se trabaja directamente desde macOS, sin WSL2 ni Ubuntu.
+- **macOS:** - **macOS:** [Preparación del entorno de desarrollo en macOS](Preparación-del-entorno-de-desarrollo-en-macOS). Se trabaja directamente desde macOS, sin WSL2 ni Ubuntu.
 
 Cada guía específica termina con una lista de verificación del sistema. Una vez completada, regresa a este documento y comienza en la **sección 2**; a partir de ahí, el procedimiento es común para ambos sistemas operativos.
 
