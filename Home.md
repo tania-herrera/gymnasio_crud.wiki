@@ -23,14 +23,24 @@ Documentación sobre el diseño de la solución y las decisiones de arquitectura
 - [Guía de desarrollo](Guía-de-desarrollo).
 - [Decisiones técnicas de implementación](Decisiones-técnicas-de-implementación).
 
-## 3. Desarrollo y calidad
+## 3. Instalación y puesta en marcha
+
+Guías para preparar el entorno de desarrollo e instalar y ejecutar el proyecto.
+
+- [Instalación y puesta en marcha de Gymnasio CRUD](Instalación-y-puesta-en-marcha-de-Gymnasio-CRUD).
+- [Preparación del entorno de desarrollo en Windows](Preparación-del-entorno-de-desarrollo-en-Windows).
+- [Preparación del entorno de desarrollo en macOS](Preparación-del-entorno-de-desarrollo-en-macOS).
+
+La guía principal contiene el procedimiento común de instalación y puesta en marcha. Antes de seguirla, consulta la guía específica de tu sistema operativo.
+
+## 4. Desarrollo y calidad
 
 Documentación de la implementación y de las comprobaciones realizadas.
 
 - [API y endpoints](API-y-endpoints).
 - [Pruebas y validaciones](Pruebas-y-validaciones).
 
-## 4. Gestión del proyecto
+## 5. Gestión del proyecto
 
 Documentación de la organización y el seguimiento del trabajo.
 
@@ -38,11 +48,11 @@ Documentación de la organización y el seguimiento del trabajo.
 - [Planificación y seguimiento](Planificación-y-seguimiento).
 - [Acuerdos del equipo](Acuerdos-del-equipo).
 
-## 5. Registro de decisiones
+## 6. Registro de decisiones
 
 Espacio central para consultar los acuerdos, las decisiones pendientes y los cambios de criterio.
 
-- [Registro de decisiones del proyecto](https://github.com/tania-herrera/gymnasio_crud/wiki/Registro-de-decisiones-del-proyecto).
+- [Registro de decisiones del proyecto](Registro-de-decisiones-del-proyecto).
 
 ---
 
