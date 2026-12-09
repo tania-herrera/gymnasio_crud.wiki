@@ -863,36 +863,12 @@ Para las contrataciones con modalidad de pago mensual, se propone establecer las
 - La suspensión no modificará ni ampliará las fechas originales de vigencia de la contratación.
 - Cuando finalice la vigencia, la contratación pasará a `vencida`, aunque existan obligaciones económicas pendientes.
 
-#### 5.7.5. Cálculo de periodos proporcionales
+#### 5.7.5. Efectos de la suspensión
 
-Cuando la fecha de inicio de una contratación no coincida con el primer día de un mes natural, el primer periodo económico se calculará proporcionalmente desde la fecha de inicio hasta el último día de ese mes.
-
-Los periodos intermedios corresponderán a meses naturales completos.
-
-Si la fecha de finalización de la contratación no coincide con el último día de un mes natural, el último periodo también se calculará proporcionalmente hasta la fecha de fin de la contratación, ambos días incluidos.
-
-El cálculo del importe proporcional tendrá en cuenta los días naturales del periodo y el importe mensual de referencia.
-
-Los importes resultantes se redondearán a dos posiciones decimales.
-
-La contratación mantendrá siempre las fechas y la duración de vigencia establecidas en CT-03. El prorrateo únicamente afectará al importe de las obligaciones económicas.
-
-#### 5.7.6. Conservación del histórico
-
-- Los pagos confirmados no se eliminarán físicamente como parte de las operaciones ordinarias.
-- Cada pago conservará su fecha e importe originales.
-- La cancelación de una contratación no eliminará los pagos asociados.
-- Los pagos históricos no se modificarán cuando cambie el precio de un plan de cuotas.
-- La consulta del historial deberá permitir identificar la contratación a la que corresponde cada pago.
-
-#### 5.7.5. Plazos de pago y suspensión
-
-- Los pagos correspondientes a los periodos mensuales deberán realizarse entre los días 1 y 5 del mes correspondiente.
-- Si el pago no se ha completado al finalizar el día 5, la contratación pasará a `suspendida` a partir del día 6.
 - Mientras la contratación esté suspendida, el socio no podrá acceder a los servicios del gimnasio.
-- Cuando se registre el pago pendiente, la contratación podrá recuperar el estado `activa`, siempre que continúe vigente.
-- La suspensión no modificará la fecha de fin de la contratación.
-- Si la fecha de fin llega durante la suspensión, la contratación pasará a `vencida`.
+- La suspensión no finalizará ni cancelará la contratación.
+- Cuando se regularice el pago pendiente, la contratación podrá recuperar el estado `activa`, siempre que continúe dentro de su periodo de vigencia.
+- Si finaliza la vigencia mientras la contratación está suspendida, pasará a `vencida`.
 
 #### 5.7.6. Primer periodo de pago
 
@@ -901,6 +877,7 @@ Cuando una contratación comience en una fecha distinta del primer día del mes,
 Los siguientes periodos de pago corresponderán a mensualidades completas, de acuerdo con las condiciones económicas del plan.
 
 El cálculo proporcional deberá tener en cuenta el número real de días del mes correspondiente y el importe se expresará con dos posiciones decimales.
+
 
 ### 5.8. Validaciones y restricciones
 
