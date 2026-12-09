@@ -23,6 +23,17 @@ Cuando sea necesario concretar aspectos que no estén especificados, se incluir�
 - Los cambios en un contrato compartido deberán comunicarse a los integrantes cuyas historias estén afectadas.
 - Los contratos se mantendrán centralizados en esta página de la Wiki. Las Issues enlazarán los contratos que necesite cada historia.
 
+## Visión general: ciclo de vida de una contratación
+
+El siguiente esquema representa las principales etapas por las que puede pasar una contratación desde su registro hasta su finalización o cancelación.
+
+Su objetivo es facilitar la comprensión de las reglas de negocio relacionadas con los contratos, los pagos y las cancelaciones.
+
+
+<img width="1404" height="1336" alt="flujo_gym" src="https://github.com/user-attachments/assets/4ff8ba48-309e-4529-ab87-a8bb94b2477e" />
+
+**Nota**: Este esquema es una representación simplificada del flujo. Las condiciones y reglas concretas de cada transición se detallan en los contratos correspondientes.
+
 ## 2. Contrato CT-01 · Sede–Socio
 
 ### 2.1. Historias relacionadas
