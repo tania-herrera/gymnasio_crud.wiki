@@ -1,6 +1,6 @@
 # Instalación y puesta en marcha de Gymnasio CRUD
 
-> **Versión:** 0.1 · 2026-12-04
+> **Versión:** 0.2 · 2026-12-09
 > **Estado:** Propuesta de actualización pendiente de revisión y aprobación del equipo.
 >
 > Este documento explica el procedimiento común para obtener, configurar, ejecutar y comprobar Gymnasio CRUD. **Antes de comenzar la sección 2, completa obligatoriamente la guía de preparación correspondiente a tu sistema operativo.**
@@ -127,6 +127,129 @@ El comando `git rev-parse HEAD` permite identificar el commit sobre el que está
 La rama de trabajo esperada para esta guía es `develop`. Si necesitas registrar una prueba o comunicar una incidencia, anota también el hash del commit y si existían cambios locales sin commit.
 
 ---
+¡Claro! Te paso **todo el apartado 2.5 completo**, desde el título hasta la verificación final, dentro de un único bloque de Markdown para que puedas copiarlo directamente y pegarlo en el archivo `.md`.
+
+````
+### 2.5. Actualizar una copia local existente
+
+Si ya tienes una copia local del repositorio y necesitas actualizarla para trabajar con la versión más reciente de `develop`, puedes seguir este procedimiento.
+
+Pero si acabas de clonar el repositorio siguiendo el apartado 2.2, no necesitas realizar este procedimiento. La copia local ya se ha obtenido desde la rama `develop`, puedes pasar al siguiente apartado.
+
+Este flujo también permite eliminar una rama local antigua que ya no se necesita, como `pull_15`.
+
+**Contexto de ejecución**
+
+- **Editor:** Visual Studio Code.
+- **Terminal:** terminal integrada de VS Code.
+- **Ubicación:** raíz del repositorio `gymnasio_crud/`.
+- **Entorno:** copia local existente.
+
+#### 2.5.1. Comprobar el estado del repositorio
+
+Antes de actualizar el repositorio, comprueba en qué rama estás y si tienes cambios locales.
+
+```bash
+git branch --show-current
+git status
+````
+
+Revisa el resultado antes de continuar.
+
+**Importante:** este procedimiento está pensado para quienes no necesitan conservar los cambios ni los commits locales de la copia que van a actualizar. Si tienes trabajo pendiente que quieras conservar, no continúes con los siguientes pasos.
+
+#### **2.5.2. Actualizar la información del repositorio remoto**
+
+Descarga la información más reciente del repositorio remoto y elimina las referencias a ramas remotas que ya no existen.
+
+```
+git fetch origin --prune
+```
+
+Este comando actualiza las referencias locales del repositorio remoto `origin`, pero no modifica todavía los archivos de tu proyecto.
+
+#### **2.5.3. Revisar y eliminar archivos no rastreados (opcional)**
+
+Si tienes archivos o carpetas que no están registrados en Git y quieres eliminarlos, primero comprueba cuáles serían afectados:
+
+```
+git clean -nd
+```
+
+Si estás seguro de que no necesitas esos archivos, puedes eliminarlos con:
+
+```
+git clean -fd
+```
+
+**Precaución:** este comando elimina archivos y carpetas no rastreados por Git. Comprueba siempre el resultado del comando de revisión antes de ejecutarlo.
+
+No utilices la opción `-x`, ya que también eliminaría archivos ignorados por Git, como determinados archivos de configuración o entornos locales.
+
+#### **2.5.4. Cambiar a la rama develop**
+
+Si ya tienes la rama `develop` en tu repositorio local, cambia a ella:
+
+```
+git switch develop
+```
+
+Si no existe una rama local `develop`, créala a partir de la rama remota:
+
+```
+git switch --track -c develop origin/develop
+```
+
+#### **2.5.5. Igualar la rama local con la versión remota**
+
+Una vez situado en `develop`, ejecuta:
+
+```
+git reset --hard origin/develop
+```
+
+Este comando hace que tu rama local `develop` quede exactamente en el mismo commit que la rama remota `origin/develop`.
+
+**Precaución:** `git reset --hard` descarta los cambios locales en archivos rastreados por Git y los commits locales de `develop` que no estén en la rama remota. Utilízalo únicamente si no necesitas conservar ese trabajo.
+
+#### **2.5.6. Eliminar una rama local antigua (opcional)**
+
+Si ya no necesitas una rama local antigua, puedes eliminarla.
+
+Por ejemplo, para eliminar `pull_15`:
+
+```
+git branch -D pull_15
+```
+
+Este comando elimina únicamente la rama local. No elimina la rama del repositorio remoto ni modifica el trabajo de otros integrantes.
+
+**Importante:** asegúrate de estar situado en `develop` antes de eliminar la rama antigua.
+
+#### **2.5.7. Verificar la actualización**
+
+Comprueba que estás en `develop` y que tu copia local está sincronizada con el repositorio remoto:
+
+```
+git branch
+git status -sb
+```
+
+El resultado esperado en el estado del repositorio es:
+
+```
+## develop...origin/develop
+```
+
+Esto indica que la rama local `develop` está sincronizada con `origin/develop` y que no hay cambios pendientes.
+
+A partir de este punto, puedes continuar con el flujo habitual de trabajo: crear una nueva rama para tu historia de usuario y desarrollar los cambios correspondientes.
+
+
+
+
+---
+
 
 ## 3. Preparar el entorno local del proyecto
 
@@ -745,3 +868,4 @@ Cuando se realicen pruebas adicionales, conservar:
 | Versión | Fecha | Cambios |
 |---|---|---|
 | 0.1 | 2026-12-04 | Propuesta de actualización de la «Guía de instalación del proyecto» de la Wiki. Se reorganiza el contenido en una guía común y guías específicas para Windows y macOS. Pendiente de revisión y aprobación del equipo. |
+| 0.2 | 2026-12-09 | Se incorpora el apartado 2.5, «Actualizar una copia local existente», con el procedimiento para sincronizar la rama local `develop` con `origin/develop` y eliminar ramas locales antiguas que ya no se necesitan. |
