@@ -1,6 +1,6 @@
 # Contratos de datos y API
 
-> **Versión:** 1.0  
+> **Versión:** 1.1  
 > **Fecha:** 09/12/2026  
 > **Estado:** Propuesta de trabajo abierta a comentarios del equipo.
 
@@ -1174,3 +1174,4 @@ Para ello:
 | Versión | Fecha | Cambios |
 |---|---|---|
 | 1.0 | 09/12/2026 | Creación de la página **Contratos de datos y API**. Incorporación de las primeras propuestas de contratos de datos y reglas de negocio: **CT-01 · Sede–Socio**, **CT-02 · Plan_Cuota**, **CT-03 · Socio–Contratación**, **CT-04 · Contratación–Pago** y **CT-05 · Contratación–Cancelación**. Se establecen las estructuras de datos, relaciones, cardinalidades, reglas de negocio, validaciones y criterios de integridad necesarios para coordinar el desarrollo de las historias relacionadas. |
+| 1.1 | 09/12/2026 | Ajuste de las reglas de registro y validación de pagos. Se establece que cada obligación económica deberá satisfacerse mediante un único pago, eliminando la posibilidad de realizar pagos parciales. Se homogeneizan los criterios de los apartados 5.3, 5.5, 5.6, 5.8 y 5.10 para mantener la coherencia del contrato. |
