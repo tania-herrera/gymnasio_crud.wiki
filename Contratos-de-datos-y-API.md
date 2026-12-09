@@ -1,6 +1,6 @@
 # Contratos de datos y API
 
-> **Versión:** 0.1  
+> **Versión:** 1.0  
 > **Fecha:** 09/12/2026  
 > **Estado:** Propuesta de trabajo abierta a comentarios del equipo.
 
