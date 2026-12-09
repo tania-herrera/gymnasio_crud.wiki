@@ -198,14 +198,41 @@ La siguiente distribución es una propuesta de coordinación basada en el punto 
 
 | Fecha | Tania | Karen | Daniel | Leonardo |
 |---|---|---|---|---|
-| Mié. 9 | Revisar funcionalmente el diagrama ER: entidades, relaciones, cardinalidades, claves y reglas de negocio. Preparar escenarios de prueba de US-08. | Terminar instalación, ejecución y pruebas de lo integrado en `develop`. Después, contrastar el modelo ER con la estructura real de la base de datos y registrar diferencias. | Terminar instalación y configuración; ejecutar pruebas guiadas y familiarizarse con la estructura de la API. | Revisar `develop`, arquitectura Django, modelos y patrones técnicos. Comenzar US-01 si la base existente lo permite y preparar técnicamente US-07. |
-| Jue. 10 | Avanzar US-08 con el contrato mínimo de Contratación acordado y datos ficticios. | Comenzar US-03, registro de socios y relación con Sede, si el entorno está validado. | Comenzar US-02, planes de cuotas, con acompañamiento cuando lo necesite. | Continuar US-01 y preparar US-07 respetando los contratos acordados. |
-| Vie. 11 | Continuar y probar US-08; abrir PR cuando cumpla las condiciones. | Continuar US-03; preparar US-04/US-05 solo si US-03 y el tiempo lo permiten. | Terminar y probar US-02; valorar US-22 solo si US-02 está estable y cuenta con apoyo. | Continuar US-01/US-07 según dependencias; reservar tiempo para revisiones y desbloqueos técnicos. |
-| Lun. 14 | Cerrar pruebas propias, PR y atender revisiones de las historias asignadas. | Cerrar pruebas propias, PR y atender revisiones de sus historias. | Cerrar pruebas propias, PR y atender revisiones de sus historias. | Cerrar sus historias comprometidas y apoyar revisiones/integración sin asumir la implementación de las historias de otras personas. |
-| Mar. 15 | No se planifica trabajo del equipo. | No se planifica trabajo del equipo. | No se planifica trabajo del equipo. | No se planifica trabajo del equipo. |
-| Mié. 16 | Participar en pruebas de regresión y validación de reglas de negocio y pagos. | Validar coherencia entre el modelo ER y la base de datos integrada; apoyar pruebas de socios. | Ejecutar pruebas guiadas de los flujos que haya desarrollado y apoyar la preparación de la demo. | Apoyar la revisión técnica, integración, diagnóstico y correcciones críticas. La responsabilidad de cada historia sigue siendo de su titular. |
+| **Mié. 9 dic.** | Revisar el modelo ER y las reglas de negocio de contratación, pagos y cancelaciones. Preparar escenarios de prueba para US-08, US-09, US-10 y US-21. | Finalizar la configuración del entorno, ejecutar pruebas y contrastar el modelo ER con la base de datos. Preparar US-03. | Finalizar instalación y configuración, familiarizarse con el proyecto y ejecutar pruebas guiadas. Preparar US-02. | Revisar la arquitectura y los modelos existentes en `develop`. Analizar US-01 y sus dependencias. |
+| **Jue. 10 dic.** | Iniciar US-08: registro de pagos. Acordar el contrato mínimo con Contratación (US-07). | Iniciar US-03: registro de socios. | Iniciar US-02: gestión de planes de cuotas. | Iniciar US-01: configuración y gestión básica de la sede. Preparar la integración con US-07. |
+| **Vie. 11 dic.** | Continuar US-08, completar pruebas iniciales y preparar el PR. Analizar las dependencias de US-09, US-10 y US-21. | Continuar US-03 y preparar las siguientes historias: US-04, US-05 y US-06. | Continuar US-02 y preparar US-22 y US-14, revisando sus dependencias. | Continuar US-01 y preparar US-07: asignación de plan y creación de contratación. Revisar US-12. |
+| **Lun. 14 dic.** | Avanzar en US-09, US-10 y US-21, si las dependencias de US-07 y US-08 están disponibles. Completar pruebas y PR de las historias viables. | Avanzar en US-04, US-05 y US-06, según el estado de US-03. Completar pruebas y PR. | Avanzar en US-22 y US-14, según las dependencias disponibles. Completar pruebas y PR. | Completar US-07 y avanzar en US-12. Apoyar la resolución de bloqueos técnicos y revisar los PR del equipo. |
+| **Mar. 15 dic.** | No se planifica trabajo del equipo. | No se planifica trabajo del equipo. | No se planifica trabajo del equipo. | No se planifica trabajo del equipo. |
+| **Mié. 16 dic.** | Validar los flujos de pagos, consulta de cuotas, historial y cancelación. Corregir incidencias y participar en la revisión final. | Validar los flujos de gestión y consulta de socios. Revisar incidencias y participar en la integración. | Validar los flujos de socios y registro manual de entrada que estén implementados. Corregir incidencias y participar en la revisión final. | Coordinar la validación técnica, revisar la integración en `develop`, apoyar las pruebas de regresión y preparar el incremento para la presentación. |
 
-**Regla de ajuste:** si una persona termina antes, puede apoyar a otra mediante revisión, pair programming o pruebas, pero el apoyo no transfiere automáticamente la titularidad de la historia.
+
+#### 4.1. Distribución de historias por responsable
+
+| Integrante | Historias propuestas | Foco principal |
+|---|---|---|
+| Tania | **US-08, US-09, US-10 y US-21** | Pagos, consulta de cuotas, historial y cancelaciones. |
+| Karen | **US-03, US-04, US-05 y US-06** | Registro, modificación y consulta de socios. |
+| Daniel | **US-02, US-14 y US-22** | Planes, registro manual de entradas y baja lógica de socios. |
+| Leonardo | **US-01, US-07 y US-12** | Sede, contratación y comprobación de vigencia para el acceso. |
+
+#### 4.2. Historias adicionales sujetas a capacidad
+
+- **US-17:** registro de entrenadores.
+- **US-18:** gestión de clases y actividades.
+
+Ambas historias tienen prioridad `Could` en la exportación consultada. Se mantienen fuera del compromiso inicial y solo se valorarían si el equipo dispone de capacidad después de avanzar en las historias prioritarias.
+
+#### 4.3. Criterios de organización y seguimiento
+
+- La persona responsable de cada historia debe realizar su implementación y pruebas, preparar el Pull Request y explicar los cambios realizados.
+- Cada Pull Request debe contar con revisión de otro integrante antes de integrarse en `develop`.
+- El apoyo técnico y la programación en pareja están permitidos, pero no sustituyen la responsabilidad de quien tiene asignada la historia.
+- Las historias dependientes no deben considerarse integradas hasta que estén disponibles los módulos o contratos necesarios.
+- Las tareas del 16 de diciembre deben priorizar la integración, las pruebas y la corrección de errores críticos, evitando incorporar funcionalidades nuevas que pongan en riesgo la entrega.
+- La distribución definitiva debe validarse con el equipo y reflejarse en GitHub Projects.
+
+La planificación diaria es orientativa y no implica que todas las historias deban terminarse en la fecha indicada. En particular, US-09, US-10 y US-21 dependen de la disponibilidad de contratación y
+
 
 ## 5. Responsabilidad y colaboración
 
@@ -226,7 +253,7 @@ La persona asignada a una historia debe:
 
 - Cualquier integrante puede solicitar una sesión de trabajo en pareja para aprender, revisar un enfoque o resolver un bloqueo.
 - En pair programming, la persona titular de la historia escribe el código de su funcionalidad y la otra persona acompaña.
-- El compañero senior puede apoyar en arquitectura, patrones, revisión técnica y desbloqueos, pero no debe convertirse en responsable de implementar las historias de las demás personas.
+- Leonardo puede apoyar en arquitectura, patrones, revisión técnica y desbloqueos, pero no debe convertirse en responsable de implementar las historias de las demás personas.
 - Las revisiones deben repartirse entre el equipo para que no dependan de una sola persona.
 
 ## 6. Contratos de datos y API
