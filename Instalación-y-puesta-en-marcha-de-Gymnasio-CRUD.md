@@ -15,15 +15,22 @@
 
 ## 1. Requisitos previos y elección de la guía
 
-### 1.1. Herramientas obligatorias
+
+### 1.1. Herramientas necesarias para el desarrollo
 
 | Herramienta | Finalidad | Estado y preparación |
 |---|---|---|
-| **Visual Studio Code** | Editor obligatorio para trabajar con el código. | Ya instalado en los equipos del equipo. Solo se comprueba su conexión en la guía del sistema. |
-| **Docker Desktop** | Proporciona Docker y Docker Compose para ejecutar los servicios integrados. | Ya instalado en los equipos del equipo. Solo se comprueba su estado e integración en la guía del sistema. |
+| **Visual Studio Code** | Editor para trabajar con el código. | Ya instalado en los equipos del equipo. |
 | **Git** | Clonar el repositorio y gestionar los cambios. | Se comprueba o instala en la guía específica de cada sistema operativo. |
 | **`uv`** | Gestionar Python, las dependencias y la ejecución de comandos. | Se instala y comprueba en la guía específica de cada sistema operativo. |
-| **Python 3.13** | Intérprete requerido por el proyecto. | `uv` lo localiza o instala dentro del entorno de trabajo en la guía específica de cada sistema operativo. |
+| **Python 3.13** | Intérprete requerido por el proyecto. | `uv` lo localiza o instala dentro del entorno de trabajo. |
+
+**Herramientas para el entorno integrado (instalación posterior):**
+
+| Herramienta | Finalidad | Consideraciones |
+|---|---|---|
+| **Docker Desktop** | Ejecutar los servicios integrados mediante contenedores. | Se prepara en la sección correspondiente del entorno integrado. |
+| **Docker Compose** | Gestionar MySQL, phpMyAdmin y la API como servicios coordinados. | Se utiliza a través de Docker Desktop.
 
 ### 1.2. Selecciona la guía de preparación según tu sistema operativo
 
@@ -39,7 +46,15 @@ Cada guía específica incluye la configuración y comprobación de Docker Deskt
 
 Cada guía específica termina con una lista de verificación del sistema. Una vez completada, regresa a este documento y comienza en la **sección 2**; a partir de ahí, el procedimiento es común para ambos sistemas operativos.
 
+
+
 ### 1.3. Diferencia entre el entorno local y Docker
+
+La preparación del entorno local y la preparación del entorno Docker son etapas diferenciadas.
+
+El equipo puede comenzar con la preparación local del proyecto, la gestión de dependencias, el desarrollo y las comprobaciones que no requieran acceder a la base de datos integrada.
+
+Docker Desktop se preparará posteriormente para ejecutar el entorno integrado y realizar las comprobaciones que requieren la conexión real entre Django y MySQL.
 
 **Entorno local de desarrollo**
 
@@ -50,6 +65,7 @@ Se utiliza para trabajar con el código, gestionar Python y las dependencias, ej
 Se utiliza para ejecutar MySQL, phpMyAdmin y la API Django como servicios integrados, aplicar las migraciones existentes durante el arranque y comprobar la conexión real entre Django y MySQL.
 
 La imagen Docker incorpora Python y `uv`; los comandos ejecutados dentro de los contenedores utilizan las herramientas de esa imagen. Esto no sustituye la preparación local necesaria para desarrollar.
+
 
 ### 1.4. Qué terminal utilizar
 
