@@ -38,13 +38,13 @@ erDiagram
     bool status "Enabled/Disabled"
   }
   TRAINER:::Trainer {
-    bigint id PK
+    bigint id PK "Unique Identifier"
     bigint employee_id FK "Employee"
     bigint venue_id FK "Venue"
     bool status "Enabled/Disabled"
   }
   TRAINING_SESSION:::TrainingSession {
-    bigint id PK
+    bigint id PK "Unique Identifier"
     string name "Name"
     datetime t_session_date "Session date"
     bigint trainer_id FK "Trainer"
@@ -78,7 +78,7 @@ erDiagram
     datetime payment_date
   }
   ACCESS_CONTROL:::AccessControl {
-    bigint id PK
+    bigint id PK "Unique Identifier"
     bigint member_id FK "Member"
     bigint employee_id FK "Employee"
     bigint venue_id FK "Venue"
@@ -148,9 +148,9 @@ Entidades y atributos
 |---|---|---|---|
 | id | INT | PK | Unique Identifier |
 | member_id | INT | FK → member | Socio que accede |
-| empleado_id | INT | FK (nullable) | Empleado que autoriza un acceso manual |
-| metodo_acceso | ... | | Cómo se registró el acceso |
-| motivo_manual | ... | | Motivo si el acceso fue manual |
+| employee_id | INT | FK (nullable) | Empleado que autoriza un acceso manual |
+| access_method | ... | | Cómo se registró el acceso |
+| manually_motif | ... | | Motivo si el acceso fue manual |
 | ... | ... | ... | ... |
 
 ### trainer
@@ -159,7 +159,7 @@ Entidades y atributos
 | id | INT | PK | Unique Identifier |
 | ... | ... | ... | ... |
 
-### clase
+### training_session
 | Columna | Tipo | Clave | Descripción |
 |---|---|---|---|
 | id | INT | PK | Unique Identifier |
@@ -170,18 +170,18 @@ Entidades y atributos
 | Relación | Cardinalidad | Explicación |
 |---|---|---|
 | member → recruitment | 1 a N | Un member puede tener varias recruitments a lo largo del tiempo |
-| instalment_plan → recruitment | 1 a N | Un plan puede contratarlo muchos members |
-| recruitment → payments | 1 a N | Cada contratación genera uno o varios pagos |
-| member → access_control | 1 a N | Un member puede registrar muchos accesos |
-| trainer → clase | 1 a N | Un trainer puede impartir varias clases |
+| instalment_plan → recruitment | 1 a N | Un ``instalment plan`` puede contratarlo muchos members |
+| recruitment → payments | 1 a N | Cada ``recruitment`` genera uno o varios ``payments`` |
+| member → access_control | 1 a N | Un ``member`` puede registrar muchos ``access control`` |
+| trainer → training_session | 1 a N | Un trainer puede impartir varias ``training sessions`` |
 
 ## 5. Reglas de negocio reflejadas en el modelo
 - Un member solo puede acceder si tiene una **contratación activa**.
-- El acceso manual requiere `empleado_id` y `motivo_manual`.
+- El acceso manual requiere **id del empleado** y **motivo  del registro manual**.
 - _(añade aquí otras reglas)_
 
 ## 6. Decisiones de diseño
-- **Pulsera:** queda fuera de esta versión. Se añadirá si hay tiempo, y entonces `access_control` pasará a asociarse con ella.
+- **Pulsera:** queda fuera de esta versión. Se añadirá si hay tiempo, y entonces el ``access control`` pasará a asociarse con ella.
 - **Normalización:** _(indica el nivel y por qué)_
 - **Restricciones:** _(claves únicas, NOT NULL, ON DELETE, etc.)_
 
