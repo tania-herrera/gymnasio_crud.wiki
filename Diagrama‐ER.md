@@ -1,4 +1,93 @@
-<img width="800" height="600" alt="diagrama_er_gimnasio" src="https://github.com/user-attachments/assets/505d6e79-573d-48fb-9761-7e051fbc6038" />
+```mermaid
+erDiagram
+  VENUE {
+    bigint id PK
+    string name
+    string email
+    string address
+    string zip_code
+    bool status
+  }
+  MEMBER {
+    bigint id PK
+    string name
+    string lastname
+    int dni UK
+    bigint venue_id FK
+    bool status
+  }
+  EMPLOYEE {
+    bigint id PK
+    string name
+    string lastname
+    int dni UK
+    bigint venue_id FK
+    bool status
+  }
+  TRAINER {
+    bigint id PK
+    bigint employee_id FK
+    bigint venue_id FK
+    bool status
+  }
+  TRAINING_SESSION {
+    bigint id PK
+    string name
+    datetime t_session_date
+    bigint trainer_id FK
+    bigint venue_id FK
+  }
+  BOOKING {
+    bigint id PK
+    bigint t_session_id FK
+    bigint member_id FK
+    datetime booking_date
+  }
+  INSTALMENT_PLAN {
+    bigint id PK
+    string name
+    int duration
+    decimal price
+    bool status
+  }
+  RECRUITMENT {
+    bigint id PK
+    bigint member_id FK
+    bigint venue_id FK
+    datetime start_date
+    datetime end_date
+    string status
+  }
+  PAYMENTS {
+    bigint id PK
+    bigint recruitment_id FK
+    decimal amount
+    datetime payment_date
+  }
+  ACCESS_CONTROL {
+    bigint id PK
+    bigint member_id FK
+    bigint employee_id FK
+    bigint venue_id FK
+    enum access_method
+    string hand_drawn_motif
+    datetime access_date
+    enum result
+  }
+  VENUE ||--o{ MEMBER : has
+  VENUE ||--o{ EMPLOYEE : employs
+  VENUE ||--o{ RECRUITMENT : initiates
+  VENUE ||--o{ TRAINING_SESSION : hosts
+  MEMBER ||--o{ RECRUITMENT : "make contracts"
+  MEMBER ||--o{ ACCESS_CONTROL : "log in"
+  MEMBER ||--o{ BOOKING : books
+  EMPLOYEE ||--o{ ACCESS_CONTROL : "manually logs"
+  EMPLOYEE ||--o{ TRAINER : "can be"
+  BOOKING ||--o{ PAYMENTS : generates
+  INSTALMENT_PLAN ||--o{ RECRUITMENT : "sets out"
+```
+
+<!-- <img width="800" height="600" alt="diagrama_er_gimnasio" src="https://github.com/user-attachments/assets/505d6e79-573d-48fb-9761-7e051fbc6038" /> -->
 
 
 Entidades y atributos
