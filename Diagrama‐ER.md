@@ -147,8 +147,8 @@ Entidades y atributos
 | Columna | Tipo | Clave | Descripción |
 |---|---|---|---|
 | id | INT | PK | Unique Identifier |
-| member_id | INT | FK → member | Socio que accede |
-| employee_id | INT | FK (nullable) | Empleado que autoriza un acceso manual |
+| member_id | INT | FK → member | ``Member`` que accede |
+| employee_id | INT | FK (nullable) | ``Employee`` que autoriza un ``acceso manual`` |
 | access_method | ... | | Cómo se registró el acceso |
 | manually_motif | ... | | Motivo si el acceso fue manual |
 | ... | ... | ... | ... |
@@ -169,15 +169,15 @@ Entidades y atributos
 ## 4. Relaciones y cardinalidad
 | Relación | Cardinalidad | Explicación |
 |---|---|---|
-| member → recruitment | 1 a N | Un member puede tener varias recruitments a lo largo del tiempo |
+| member → recruitment | 1 a N | Un ``member`` puede tener varias recruitments a lo largo del tiempo |
 | instalment_plan → recruitment | 1 a N | Un ``instalment plan`` puede contratarlo muchos members |
 | recruitment → payments | 1 a N | Cada ``recruitment`` genera uno o varios ``payments`` |
 | member → access_control | 1 a N | Un ``member`` puede registrar muchos ``access control`` |
-| trainer → training_session | 1 a N | Un trainer puede impartir varias ``training sessions`` |
+| trainer → training_session | 1 a N | Un ``trainer`` puede impartir varias ``training sessions`` |
 
 ## 5. Reglas de negocio reflejadas en el modelo
-- Un member solo puede acceder si tiene una **contratación activa**.
-- El acceso manual requiere **id del empleado** y **motivo  del registro manual**.
+- Un ``member`` solo puede acceder si tiene una **contratación activa**.
+- El ``access control`` requiere **id del empleado** y **motivo  del registro manual**.
 - _(añade aquí otras reglas)_
 
 ## 6. Decisiones de diseño
