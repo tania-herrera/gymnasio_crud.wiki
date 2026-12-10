@@ -5,10 +5,14 @@ erDiagram
   COMPANY:::Company {
     bigint id PK, UK "Unique Identifier"
     string name "Legal Name"
-    string email "Email address"
+    string tax_id "CIF/NIF/NIE"
     string address "Physical Address"
-    string phone "Phone"
     string zip_code "Zip code"
+    string city "City"
+    string province "Province"
+    string email "Email address"
+    string website "Website"
+    string phone "Phone"
     string currency "Currency"
     bool status "Enabled/Disabled"
   }
