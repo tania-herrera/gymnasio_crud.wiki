@@ -127,9 +127,7 @@ El comando `git rev-parse HEAD` permite identificar el commit sobre el que está
 La rama de trabajo esperada para esta guía es `develop`. Si necesitas registrar una prueba o comunicar una incidencia, anota también el hash del commit y si existían cambios locales sin commit.
 
 ---
-¡Claro! Te paso **todo el apartado 2.5 completo**, desde el título hasta la verificación final, dentro de un único bloque de Markdown para que puedas copiarlo directamente y pegarlo en el archivo `.md`.
 
-````
 ### 2.5. Actualizar una copia local existente
 
 Si ya tienes una copia local del repositorio y necesitas actualizarla para trabajar con la versión más reciente de `develop`, puedes seguir este procedimiento.
@@ -824,7 +822,7 @@ Cuando el equipo necesite lanzar una validación manual completa, puede ejecutar
 3. **Posible causa:** MySQL conserva sus datos en un volumen persistente (identificado en el entorno probado bajo el proyecto `gymnasio_crud`). Si el volumen ya fue inicializado, cambiar las contraseñas en `.env` no actualiza automáticamente las cuentas ya creadas.
 4. **Acción conocida:** confirma primero el estado de `.env` y del volumen antes de tomar medidas. No elimines el volumen como primera solución.
 
-### 8.11. Detener y reiniciar los servicios
+### 8.11. Detener y reiniciar los servicios de Docker
 
 **Contexto:** Visual Studio Code · Terminal integrada · Raíz del repositorio (`gymnasio_crud/`) · Entorno Docker.
 
@@ -842,6 +840,77 @@ docker compose up -d
 
 **Precaución:** no utilices `docker compose down -v` como reinicio habitual. La opción `-v` elimina los volúmenes y borra los datos persistidos de MySQL; solo debe usarse si los datos pueden descartarse o existe respaldo y autorización expresa.
 
+
+### 8.12. Reconstruir el entorno Docker desde cero
+
+**Contexto:** Visual Studio Code · Terminal integrada · Raíz del repositorio (`gymnasio_crud/`) · Entorno Docker.
+
+En determinadas situaciones puede ser necesario eliminar los contenedores existentes y reconstruir el entorno para volver a inicializar los servicios.
+
+Este procedimiento es común para Windows (Ubuntu/WSL2) y macOS.
+
+**Importante:** eliminar los volúmenes implica borrar los datos persistidos de MySQL. Antes de continuar, comprueba que los datos pueden descartarse o que existe un respaldo y autorización para hacerlo.
+
+#### 8.12.1. Eliminar los contenedores y volúmenes anteriores
+
+Desde la terminal integrada de Visual Studio Code, situada en la raíz del repositorio, ejecuta:
+
+```bash
+docker compose down -v
+```
+
+Este comando:
+
+- Detiene los servicios.
+- Elimina los contenedores.
+- Elimina las redes creadas por Docker Compose.
+- Elimina los volúmenes asociados al proyecto, incluidos los datos persistidos de MySQL.
+
+#### 8.12.2. Reconstruir y levantar los servicios
+
+Para iniciar primero MySQL y phpMyAdmin:
+
+```bash
+docker compose up -d --build db phpmyadmin
+```
+
+Comprueba que los servicios estén iniciados:
+
+```bash
+docker compose ps -a
+```
+
+Una vez que MySQL alcance el estado `healthy`, inicia la API:
+
+```bash
+docker compose up -d --build api
+```
+
+Comprueba nuevamente el estado:
+
+```bash
+docker compose ps -a
+```
+
+#### 8.12.3. Comprobar los registros de los servicios
+
+Si alguno de los servicios no inicia correctamente, consulta sus registros:
+
+```bash
+docker compose logs --tail=100 db
+docker compose logs --tail=100 api
+```
+
+Si los servicios funcionan correctamente, continúa con las comprobaciones de la sección 6 para verificar el acceso a la aplicación y la conexión real entre Django y MySQL.
+
+**Alternativa:** si únicamente necesitas reconstruir las imágenes y recrear los contenedores sin borrar los datos de MySQL, utiliza:
+
+```bash
+docker compose down
+docker compose up -d --build
+```
+
+Esta alternativa conserva los volúmenes persistentes.
 ---
 
 ## 9. Criterios para registrar nuevas validaciones
