@@ -18,34 +18,32 @@ La posibilidad de incorporar más sedes se contempla como una ampliación futura
 
 ### 2.1. Organización inicial
 
-- El sistema incluirá una entidad `Sede` y su correspondiente tabla en la base de datos.
+- El sistema incluirá una entidad `Sede` del gimnasio.
 - Inicialmente se registrará y gestionará una única sede operativa.
-- Los socios, entrenadores, contrataciones, clases y registros de entrada podrán relacionarse con una sede mediante su identificador interno (`sede_id`).
-- La estructura deberá permitir contemplar la incorporación de otras sedes en el futuro, sin que ello implique desarrollar la gestión multisede en la primera versión.
+- Los socios, entrenadores, contrataciones, clases deportivas y registros de entrada podrán relacionarse con una sede.
+- La estructura deberá permitir contemplar la incorporación de otras sedes en el futuro, sin que ello implique desarrollar la gestión [multi-tenant](https://es.wikipedia.org/wiki/Tenencia_m%C3%BAltiple) en la primera versión.
 
 ### 2.2. Relación de los socios con las sedes
 
-- Cada socio tendrá una única sede de referencia en la primera versión.
-- La sede de referencia identificará la sede a la que está asociado el socio.
+- Cada socio estará asociado a una única sede (en la primera versión).
 - En una futura ampliación, se podrá permitir que un socio acceda a otras sedes sin necesidad de modificar su sede de referencia.
 
 ### 2.3. Relación de los entrenadores con las sedes
 
-- Cada entrenador estará asociado a una única sede en la primera versión.
-- Las clases estarán vinculadas a la sede en la que se imparten.
-- La relación entre entrenadores y sedes se mantendrá mediante `sede_id`.
+- Cada entrenador estará asociado a una única sede (en la primera versión).
+- Las clases deportivas estarán vinculadas a la sede en la que se imparten.
 
 ### 2.4. Otras relaciones con las sedes
 
 - Las contrataciones registrarán la sede donde se formalizan.
-- Los registros de entrada identificarán la sede donde se produce cada acceso.
-- Los planes de cuotas serán comunes a todas las sedes y no tendrán una relación directa con `sede_id`.
+- Los registros de de acceso a la sede identificarán la sede donde se produce cada acceso.
+- Los planes de cuotas serán comunes a todas las sedes.
 
 ## 3. Gestión de socios
 
-El sistema permitirá registrar, consultar, modificar y gestionar la información de los socios.
+El sistema permitirá gestionar la información de los socios (registrar, consultar, modificar).
 
-Cada socio tendrá un identificador interno (`socio_id`) que permitirá relacionarlo con sus contrataciones, pagos y demás registros.
+Cada socio tendrá un identificador interno que permitirá relacionarlo con sus contrataciones, pagos y demás registros.
 
 Reglas funcionales:
 
@@ -69,17 +67,17 @@ Como propuesta inicial, se contemplan las siguientes duraciones:
 - Trimestral.
 - Anual.
 
-Cada plan tendrá un identificador interno (`plan_cuota_id`), un nombre, una duración y un precio.
+Cada plan tendrá un identificador interno, un nombre, una duración y un precio.
 
 Los planes serán comunes a todas las sedes.
 
-La definición definitiva de las modalidades y sus precios queda pendiente de validación.
+La elaboración definitiva de las modalidades y sus precios queda pendiente de validación.
 
 ### 4.2. Contrataciones
 
 Una contratación representa la asignación de un plan de cuotas a un socio.
 
-Cada contratación tendrá su propio identificador (`contratacion_id`) y estará relacionada con:
+Cada contratación tendrá su propio identificador y estará relacionada con:
 
 - Un socio existente.
 - Un plan de cuotas existente.
@@ -93,18 +91,18 @@ La contratación y el plan son conceptos diferentes: un mismo plan podrá ser co
 
 ## 5. Pagos y estado de las cuotas
 
-Los pagos estarán asociados a una contratación existente mediante `contratacion_id`.
+Los pagos estarán asociados a una contratación existente.
 
 De cada pago se registrará, como mínimo:
 
-- Identificador del pago (`pago_id`).
+- Identificador del pago.
 - Contratación a la que corresponde.
 - Importe abonado.
 - Fecha del pago.
 
 Reglas funcionales:
 
-- Una contratación pendiente de pago no se considerará activa.
+- Una contratación con estado pendiente de pago no se considerará activa.
 - El pago deberá estar confirmado para que la contratación pueda activarse, siempre que también se cumplan las condiciones de vigencia.
 - El sistema permitirá consultar el estado de las cuotas del socio.
 - Se contemplan los estados pendiente de pago, activa, vencida y cancelada.
@@ -125,49 +123,48 @@ El procedimiento propuesto consistirá en:
 
 Cada registro de entrada conservará:
 
-- Identificador de la entrada (`entrada_id`).
-- Socio asociado (`socio_id`).
+- Identificador de la entrada.
+- Socio asociado.
 - Fecha y hora.
-- Sede donde se produce el acceso (`sede_id`).
+- Sede donde se produce el acceso.
 
 El sistema conservará el historial de entradas para permitir consultar la asistencia de los socios.
 
 > **Nota:** La incorporación de tarjetas o pulseras identificativas y de lectores físicos se considera una posible ampliación posterior. La propuesta de utilizar exclusivamente el registro manual en la primera versión queda pendiente de validación y votación por parte del equipo.
 
+## 7. Entrenadores y clases deportivas
 
-## 7. Entrenadores y clases
-
-La propuesta para la primera versión contempla la gestión de entrenadores y clases, cuya inclusión en el alcance inicial queda pendiente de validación por parte del equipo.
+La propuesta para la primera versión contempla la gestión de entrenadores y clases deportivas, cuya inclusión en el alcance inicial queda pendiente de validación por parte del equipo.
 
 ### 7.1. Entrenadores
 
-El sistema permitirá registrar entrenadores con sus datos personales y profesionales.
+El sistema permitirá registrar los entrenadores con sus datos personales y profesionales.
 
-Cada entrenador tendrá un identificador interno (`entrenador_id`) y estará asociado a una única sede mediante `sede_id`.
+Cada entrenador tendrá un identificador interno y estará asociado a una única sede.
 
-### 7.2. Clases
+### 7.2. Clases deportivas
 
-El sistema permitirá crear y gestionar clases o actividades del gimnasio.
+El sistema permitirá crear y gestionar clases deportivas o actividades del gimnasio.
 
 Cada clase tendrá, como mínimo:
 
-- Identificador de la clase (`clase_id`).
+- Identificador de la clase.
 - Nombre de la actividad.
 - Fecha y hora.
 - Duración.
 - Aforo máximo.
-- Entrenador asignado (`entrenador_id`).
-- Sede donde se imparte (`sede_id`).
+- Entrenador asignado.
+- Sede donde se imparte.
 
-Cada clase estará asociada a un entrenador existente y a una sede.
+Cada clase deportiva estará asociada a un entrenador existente y a una sede.
 
-La gestión de clases deberá contemplar el aforo disponible para organizar la asistencia de los socios.
+La gestión de clases deportivas deberá contemplar el aforo disponible para organizar la asistencia de los socios.
 
-### 7.3. Reservas de clases
+### 7.3. Reservas de clases deportivas
 
 Las reservas anticipadas no se incluirán en el alcance inicial.
 
-La primera versión se centrará en la gestión de las clases, sus horarios, entrenadores y aforo, sin implementar un sistema de reservas.
+La primera versión se centrará en la gestión de las clases deportivas, sus horarios, entrenadores y aforo, sin implementar un sistema de reservas.
 
 La incorporación de reservas podrá estudiarse como una ampliación posterior. Para facilitarla, el diseño deberá mantener correctamente identificadas las entidades `Socio` y `Clase` y sus relaciones.
 
