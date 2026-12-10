@@ -5,6 +5,7 @@ erDiagram
     string name "Legal Name"
     string email "Email address"
     string address "Physical Address"
+    string phone "Phone"
     string zip_code "Zip code"
     string currency "Currency"
     bool status "Enabled/Disabled"
@@ -15,6 +16,7 @@ erDiagram
     string name "Name"
     string email "Email address"
     string address "Physical Address"
+    string phone "Phone"
     string zip_code "Zip code"
     bool status "Enabled/Disabled"
   }
