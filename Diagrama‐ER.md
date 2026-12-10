@@ -105,9 +105,9 @@ erDiagram
   MEMBER ||--o{ ACCESS_CONTROL : "log in"
   MEMBER ||--o{ BOOKING : books
   EMPLOYEE |o--o{ ACCESS_CONTROL : "manually logs"
-  EMPLOYEE ||--o{ TRAINER : "can be"
-  PERSON ||--o{ EMPLOYEE : "can be"
-  PERSON ||--o{ MEMBER : "can be"
+  EMPLOYEE ||--o{ TRAINER : "may be assigned trainer role"
+  PERSON ||--o{ EMPLOYEE : "may become"
+  PERSON ||--o{ MEMBER : "may become"
   RECRUITMENT ||--o{ PAYMENTS : generates
   INSTALMENT_PLAN ||--o{ RECRUITMENT : "sets out"
   TRAINING_SESSION ||--o{ BOOKING: "can be booked"
