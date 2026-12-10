@@ -1,3 +1,5 @@
+Este diagrama ER muestra el esquema de la base de datos e ilustra las relaciones entre las entidades.
+
 ```mermaid
 erDiagram
   COMPANY:::Company {
