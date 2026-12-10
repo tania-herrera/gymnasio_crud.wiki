@@ -22,7 +22,9 @@ erDiagram
     bigint id PK "Unique Identifier"
     string first_name "First name"
     string last_name "Last name"
-    int dni UK "DNI"
+    date date_of_birth "Date of birth"
+    string phone "Phone"
+    string dni UK "DNI"
     bool status "Enabled/Disabled"
   }
   MEMBER:::Member {
@@ -34,13 +36,19 @@ erDiagram
   EMPLOYEE:::Employee {
     bigint id PK "Unique Identifier"
     bigint person_id FK "Person"
+    date hire_date "Hire date"
+    string department "Department"
+    decimal salary "Salary"
     bigint venue_id FK "Venue"
     bool status "Enabled/Disabled"
   }
   TRAINER:::Trainer {
     bigint id PK "Unique Identifier"
     bigint employee_id FK "Employee"
+    string specialization "Specialization"
+    string certification "Certification"
     bigint venue_id FK "Venue"
+    int years_experience "Years experience"
     bool status "Enabled/Disabled"
   }
   TRAINING_SESSION:::TrainingSession {
@@ -66,16 +74,17 @@ erDiagram
   RECRUITMENT:::Recruitment {
     bigint id PK "Unique Identifier"
     bigint member_id FK "Member"
+    bigint instalment_plan_id FK "Instalment Plan"
     bigint venue_id FK "Venue"
     datetime start_date "Start date"
     datetime end_date "End date"
-    string status
+    string status "Status"
   }
   PAYMENTS:::Payments {
     bigint id PK "Unique Identifier"
-    bigint recruitment_id FK
-    decimal amount
-    datetime payment_date
+    bigint recruitment_id FK "Recruitment"
+    decimal amount "Amount"
+    datetime payment_date "Payment date"
   }
   ACCESS_CONTROL:::AccessControl {
     bigint id PK "Unique Identifier"
@@ -99,7 +108,7 @@ erDiagram
   EMPLOYEE ||--o{ TRAINER : "can be"
   PERSON ||--o{ EMPLOYEE : "can be"
   PERSON ||--o{ MEMBER : "can be"
-  BOOKING ||--o{ PAYMENTS : generates
+  RECRUITMENT ||--o{ PAYMENTS : generates
   INSTALMENT_PLAN ||--o{ RECRUITMENT : "sets out"
   TRAINING_SESSION ||--o{ BOOKING: "can be booked"
   TRAINING_SESSION ||--o{ TRAINER: "is led by"
