@@ -1,91 +1,91 @@
 ```mermaid
 erDiagram
-  COMPANY {
-    bigint id PK
-    string name
-    string email
-    string address
-    string zip_code
-    bool status
+  COMPANY:::Company {
+    bigint id PK, UK "Unique Identifier"
+    string name "Legal Name"
+    string email "Email address"
+    string address "Physical Address"
+    string zip_code "Zip code"
+    string currency "Currency"
+    bool status "Enabled/Disabled"
   }
-  VENUE {
-    bigint id PK
-    bigint company_id FK
-    string name
-    string email
-    string address
-    string zip_code
-    bool status
+  VENUE:::Venue {
+    bigint id PK, UK "Unique Identifier"
+    bigint company_id FK "Company"
+    string name "Name"
+    string email "Email address"
+    string address "Physical Address"
+    string zip_code "Zip code"
+    bool status "Enabled/Disabled"
   }
-  PERSON {
-    bigint id PK
-    string first_name
-    string last_name
-    int dni UK
-    bigint venue_id FK
-    bool status
+  PERSON:::Person {
+    bigint id PK "Unique Identifier"
+    string first_name "First name"
+    string last_name "Last name"
+    int dni UK "DNI"
+    bool status "Enabled/Disabled"
   }
-  MEMBER {
-    bigint id PK
-    bigint person_id FK
-    bigint venue_id FK
-    bool status
+  MEMBER:::Member {
+    bigint id PK "Unique Identifier"
+    bigint person_id FK "Person"
+    bigint venue_id FK "Venue"
+    bool status "Enabled/Disabled"
   }
-  EMPLOYEE {
-    bigint id PK
-    bigint person_id FK
-    bigint venue_id FK
-    bool status
+  EMPLOYEE:::Employee {
+    bigint id PK "Unique Identifier"
+    bigint person_id FK "Person"
+    bigint venue_id FK "Venue"
+    bool status "Enabled/Disabled"
   }
-  TRAINER {
+  TRAINER:::Trainer {
     bigint id PK
-    bigint employee_id FK
-    bigint venue_id FK
-    bool status
+    bigint employee_id FK "Employee"
+    bigint venue_id FK "Venue"
+    bool status "Enabled/Disabled"
   }
-  TRAINING_SESSION {
+  TRAINING_SESSION:::TrainingSession {
     bigint id PK
-    string name
-    datetime t_session_date
-    bigint trainer_id FK
-    bigint venue_id FK
+    string name "Name"
+    datetime t_session_date "Session date"
+    bigint trainer_id FK "Trainer"
+    bigint venue_id FK "Venue"
   }
-  BOOKING {
-    bigint id PK
-    bigint t_session_id FK
-    bigint member_id FK
-    datetime booking_date
+  BOOKING:::Booking {
+    bigint id PK "Unique Identifier"
+    bigint t_session_id FK "Training Session"
+    bigint member_id FK "Member"
+    datetime booking_date "Booking date"
   }
-  INSTALMENT_PLAN {
-    bigint id PK
-    string name
-    int duration
-    decimal price
-    bool status
+  INSTALMENT_PLAN:::InstalmentPlan {
+    bigint id PK "Unique Identifier"
+    string name "Name"
+    int duration "Duration in number"
+    decimal price "Price"
+    bool status "Enabled/Disabled"
   }
-  RECRUITMENT {
-    bigint id PK
-    bigint member_id FK
-    bigint venue_id FK
-    datetime start_date
-    datetime end_date
+  RECRUITMENT:::Recruitment {
+    bigint id PK "Unique Identifier"
+    bigint member_id FK "Member"
+    bigint venue_id FK "Venue"
+    datetime start_date "Start date"
+    datetime end_date "End date"
     string status
   }
-  PAYMENTS {
-    bigint id PK
+  PAYMENTS:::Payments {
+    bigint id PK "Unique Identifier"
     bigint recruitment_id FK
     decimal amount
     datetime payment_date
   }
-  ACCESS_CONTROL {
+  ACCESS_CONTROL:::AccessControl {
     bigint id PK
-    bigint member_id FK
-    bigint employee_id FK
-    bigint venue_id FK
-    enum access_method
-    string hand_drawn_motif
-    datetime access_date
-    enum result
+    bigint member_id FK "Member"
+    bigint employee_id FK "Employee"
+    bigint venue_id FK "Venue"
+    enum access_method "Access method"
+    string manually_motif "Manually Motif"
+    datetime access_date "Access date"
+    enum result "Result"
   }
   COMPANY ||--o{ VENUE : has
   VENUE ||--o{ MEMBER : has
@@ -95,12 +95,14 @@ erDiagram
   MEMBER ||--o{ RECRUITMENT : "make contracts"
   MEMBER ||--o{ ACCESS_CONTROL : "log in"
   MEMBER ||--o{ BOOKING : books
-  EMPLOYEE ||--o{ ACCESS_CONTROL : "manually logs"
+  EMPLOYEE |o--o{ ACCESS_CONTROL : "manually logs"
   EMPLOYEE ||--o{ TRAINER : "can be"
   PERSON ||--o{ EMPLOYEE : "can be"
   PERSON ||--o{ MEMBER : "can be"
   BOOKING ||--o{ PAYMENTS : generates
   INSTALMENT_PLAN ||--o{ RECRUITMENT : "sets out"
+  TRAINING_SESSION ||--o{ BOOKING: "can be booked"
+  TRAINING_SESSION ||--o{ TRAINER: "is led by"
 ```
 
 <!-- <img width="800" height="600" alt="diagrama_er_gimnasio" src="https://github.com/user-attachments/assets/505d6e79-573d-48fb-9761-7e051fbc6038" /> -->
