@@ -20,11 +20,11 @@ El objetivo es construir una solución que cubra las necesidades principales de 
 
 La primera versión se desarrollará para un único gimnasio con una sola sede operativa.
 
-El modelo de datos incluirá una entidad `Sede` y su correspondiente tabla, aunque inicialmente solo se registrará y gestionará una sede. La estructura permitirá contemplar una futura ampliación a varias sedes, sin que la gestión multisede forme parte del alcance inicial.
+El modelo de datos incluirá una entidad `Sede` y su correspondiente tabla, aunque inicialmente solo se registrará y gestionará una sede. La estructura permitirá contemplar una futura ampliación a varias sedes, sin que la gestión [multi-tenant](https://es.wikipedia.org/wiki/Tenencia_m%C3%BAltiple) forme parte del alcance inicial.
 
 El alcance funcional contempla:
 
-- Configuración de la sede y gestión de los datos básicos del gimnasio.
+- Gestión de los datos básicos del gimnasio y configuración de la sede.
 - Creación y gestión de planes de cuotas.
 - Registro, consulta y modificación de socios.
 - Gestión de contrataciones y pagos.
@@ -88,7 +88,7 @@ La primera versión no contempla desarrollar todas las posibles funcionalidades 
 
 Quedan fuera del alcance inicial:
 
-- Gestión de múltiples sedes.
+- Gestión [multi-tenant](https://es.wikipedia.org/wiki/Tenencia_m%C3%BAltiple) (multi sedes).
 - Reservas anticipadas de clases.
 - Reservas de máquinas o equipamiento.
 - Gestión de turnos para utilizar máquinas o equipos.
