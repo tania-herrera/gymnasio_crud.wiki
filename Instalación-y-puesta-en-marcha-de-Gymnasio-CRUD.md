@@ -1,6 +1,6 @@
 # Instalación y puesta en marcha de Gymnasio CRUD
 
-> **Versión:** 0.2 · 2026-12-09
+> **Versión:** 0.3 · 2026-12-09
 > **Estado:** Propuesta de actualización pendiente de revisión y aprobación del equipo.
 >
 > Este documento explica el procedimiento común para obtener, configurar, ejecutar y comprobar Gymnasio CRUD. **Antes de comenzar la sección 2, completa obligatoriamente la guía de preparación correspondiente a tu sistema operativo.**
@@ -32,6 +32,11 @@ Antes de continuar con la sección 2, prepara tu equipo siguiendo la guía que c
 - **Windows:** [Preparación del entorno de desarrollo en Windows](preparacion_entorno_windows.md). El entorno principal de desarrollo será Ubuntu mediante WSL2.
 - **macOS:** - **macOS:** [Preparación del entorno de desarrollo en macOS](Preparación-del-entorno-de-desarrollo-en-macOS). Se trabaja directamente desde macOS, sin WSL2 ni Ubuntu.
 
+Cada guía específica incluye la configuración y comprobación de Docker Desktop correspondiente al sistema operativo:
+
+- **Windows:** habilitar el motor basado en WSL2 y la integración con la distribución Ubuntu utilizada por Visual Studio Code.
+- **macOS:** comprobar que Docker Desktop está iniciado y que sus comandos están disponibles desde la terminal de macOS.
+
 Cada guía específica termina con una lista de verificación del sistema. Una vez completada, regresa a este documento y comienza en la **sección 2**; a partir de ahí, el procedimiento es común para ambos sistemas operativos.
 
 ### 1.3. Diferencia entre el entorno local y Docker
@@ -51,9 +56,12 @@ La imagen Docker incorpora Python y `uv`; los comandos ejecutados dentro de los 
 | Tarea | Windows | macOS |
 |---|---|---|
 | Preparar WSL2 y Ubuntu | PowerShell (solo durante la guía 02) | No aplica |
+| Configurar Docker Desktop | Docker Desktop: motor WSL2 e integración con Ubuntu | Docker Desktop: comprobar que el motor está iniciado |
 | Procedimiento habitual del proyecto (secciones 2 a 7) | Terminal integrada de VS Code conectada a Ubuntu | Terminal integrada de VS Code con shell de macOS |
 | Git, `uv`, Python, Django y `pytest` | Terminal integrada de VS Code conectada a Ubuntu | Terminal integrada de VS Code con shell de macOS |
 | Docker Compose y comandos dentro de contenedores | Terminal integrada de VS Code conectada a Ubuntu | Terminal integrada de VS Code con shell de macOS |
+
+Los comandos de Docker Compose son comunes para ambos sistemas operativos. La diferencia está en la preparación y conexión inicial de Docker Desktop con el entorno de trabajo.
 
 ---
 
@@ -938,3 +946,4 @@ Cuando se realicen pruebas adicionales, conservar:
 |---|---|---|
 | 0.1 | 2026-12-04 | Propuesta de actualización de la «Guía de instalación del proyecto» de la Wiki. Se reorganiza el contenido en una guía común y guías específicas para Windows y macOS. Pendiente de revisión y aprobación del equipo. |
 | 0.2 | 2026-12-09 | Se incorpora el apartado 2.5, «Actualizar una copia local existente», con el procedimiento para sincronizar la rama local `develop` con `origin/develop` y eliminar ramas locales antiguas que ya no se necesitan. |
+| 0.3 | 2026-12-10 | Se amplían las indicaciones de preparación de Docker Desktop para Windows y macOS. Se incorpora el procedimiento de reconstrucción del entorno Docker desde cero, incluyendo la eliminación de contenedores y volúmenes, el levantamiento de los servicios y la alternativa de reconstrucción conservando los datos persistidos de MySQL. Pendiente de revisión y aprobación del equipo. |
