@@ -116,8 +116,11 @@ erDiagram
   TRAINING_SESSION ||--o{ TRAINER: "is led by"
 ```
 
+**NOTA:** Generado con el [generador de diagramas ER en Markdown](https://markdown.org/tools/diagrams/er-database/).
+
 <!-- <img width="800" height="600" alt="diagrama_er_gimnasio" src="https://github.com/user-attachments/assets/505d6e79-573d-48fb-9761-7e051fbc6038" /> -->
 
+---
 
 Entidades y atributos
 
@@ -177,7 +180,9 @@ Entidades y atributos
 | trainer_id | INT | FK → trainer | |
 | ... | ... | ... | ... |
 
-## 4. Relaciones y cardinalidad
+---
+
+## Relaciones y cardinalidad
 | Relación | Cardinalidad | Explicación |
 |---|---|---|
 | member → recruitment | 1 a N | Un ``member`` puede tener varias recruitments a lo largo del tiempo |
@@ -186,16 +191,22 @@ Entidades y atributos
 | member → access_control | 1 a N | Un ``member`` puede registrar muchos ``access control`` |
 | trainer → training_session | 1 a N | Un ``trainer`` puede impartir varias ``training sessions`` |
 
-## 5. Reglas de negocio reflejadas en el modelo
+---
+
+## Reglas de negocio reflejadas en el modelo
 - Un ``member`` solo puede acceder si tiene una **contratación activa**.
 - El ``access control`` requiere **id del empleado** y **motivo  del registro manual**.
 - _(añade aquí otras reglas)_
 
-## 6. Decisiones de diseño
+---
+
+## Decisiones de diseño
 - **Pulsera:** queda fuera de esta versión. Se añadirá si hay tiempo, y entonces el ``access control`` pasará a asociarse con ella.
 - **Normalización:** _(indica el nivel y por qué)_
 - **Restricciones:** _(claves únicas, NOT NULL, ON DELETE, etc.)_
 
-## 7. Pendiente / mejoras futuras
+---
+
+## Pendiente / mejoras futuras
 - Incorporar la tabla `pulsera`.
 - _(otras ideas)_
