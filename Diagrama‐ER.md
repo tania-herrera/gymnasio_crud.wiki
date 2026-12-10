@@ -1,6 +1,6 @@
 ```mermaid
 erDiagram
-  VENUE {
+  COMPANY {
     bigint id PK
     string name
     string email
@@ -8,19 +8,32 @@ erDiagram
     string zip_code
     bool status
   }
+  VENUE {
+    bigint id PK
+    bigint company_id FK
+    string name
+    string email
+    string address
+    string zip_code
+    bool status
+  }
+  PERSON {
+    bigint id PK
+    string first_name
+    string last_name
+    int dni UK
+    bigint venue_id FK
+    bool status
+  }
   MEMBER {
     bigint id PK
-    string name
-    string lastname
-    int dni UK
+    bigint person_id FK
     bigint venue_id FK
     bool status
   }
   EMPLOYEE {
     bigint id PK
-    string name
-    string lastname
-    int dni UK
+    bigint person_id FK
     bigint venue_id FK
     bool status
   }
@@ -74,6 +87,7 @@ erDiagram
     datetime access_date
     enum result
   }
+  COMPANY ||--o{ VENUE : has
   VENUE ||--o{ MEMBER : has
   VENUE ||--o{ EMPLOYEE : employs
   VENUE ||--o{ RECRUITMENT : initiates
@@ -83,6 +97,8 @@ erDiagram
   MEMBER ||--o{ BOOKING : books
   EMPLOYEE ||--o{ ACCESS_CONTROL : "manually logs"
   EMPLOYEE ||--o{ TRAINER : "can be"
+  PERSON ||--o{ EMPLOYEE : "can be"
+  PERSON ||--o{ MEMBER : "can be"
   BOOKING ||--o{ PAYMENTS : generates
   INSTALMENT_PLAN ||--o{ RECRUITMENT : "sets out"
 ```
