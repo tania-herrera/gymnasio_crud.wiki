@@ -94,7 +94,7 @@ erDiagram
     datetime end_date "End date"
     enum status "pending_payment, pending_start, active, suspended, expired, cancelled"
   }
-  PAYMENTS:::Payments {
+  PAYMENT::: Payment {
     bigint id PK "Unique Identifier"
     bigint contract_id FK, UK "Contract"
     decimal amount "Amount"
