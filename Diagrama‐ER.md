@@ -67,6 +67,7 @@ erDiagram
     datetime t_session_date "Session date"
     bigint trainer_id FK "Trainer"
     bigint venue_id FK "Venue"
+    bigint booking_id FK "Booking reference"
   }
   BOOKING:::Booking {
     bigint id PK "Unique Identifier"
