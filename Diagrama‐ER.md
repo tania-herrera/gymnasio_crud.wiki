@@ -1,4 +1,20 @@
-## Diagrama entidad-relación (Mermaid)
+# Modelo de datos
+
+> **Versión:** 0.2
+> **Fecha:** 11/12/2026
+> **Estado:** Propuesta de trabajo abierta a comentarios del equipo.
+
+## Objetivo
+
+Este documento recoge el modelo de datos propuesto para el sistema Gymnasio CRUD.
+
+Su objetivo es definir las entidades, sus atributos, las relaciones y cardinalidades, así como las reglas de negocio y decisiones de diseño que permiten mantener la coherencia e integridad de la información.
+
+El modelo se elabora a partir de la propuesta funcional, las historias de usuario, sus dependencias y los contratos de datos y API definidos para el proyecto.
+
+También identifica las entidades y funcionalidades previstas para futuras iteraciones, diferenciándolas de las que forman parte del alcance de la primera entrega.
+
+## 1. Diagrama entidad-relación (Mermaid)
 
 Este nuevo diagrama ER muestra el esquema de la base de datos e ilustra las relaciones entre las entidades.
 
@@ -132,146 +148,550 @@ erDiagram
 
 ---
 
-Entidades y atributos
+## 2. Entidades y atributos
 
-### member
-| Columna | Tipo | Clave | Descripción |
-|---|---|---|---|
-| id | INT | PK | Unique Identifier |
-| ... | ... | ... | ... |
+Esta sección describe las entidades que componen el modelo de datos, sus atributos, tipos y restricciones de integridad.
 
-### venue
-| Columna | Tipo | Clave | Descripción |
-|---|---|---|---|
-| id | INT | PK | Unique Identifier |
-| ... | ... | ... | ... |
+Los nombres de las entidades y sus atributos se mantienen en inglés, utilizando la misma nomenclatura definida en el diagrama entidad-relación.
 
-### instalment_plan
-| Columna | Tipo | Clave | Descripción |
-|---|---|---|---|
-| id | INT | PK | Unique Identifier |
-| ... | ... | ... | ... |
+### 2.1. Convenciones
 
-### recruitment
-| Columna | Tipo | Clave | Descripción |
-|---|---|---|---|
-| id | INT | PK | Unique Identifier |
-| member_id | INT | FK → member | |
-| instalment_plan_id | INT | FK → instalment_plan | |
-| ... | ... | ... | ... |
+Para interpretar las tablas se utilizan las siguientes abreviaturas:
 
-### payments
-| Columna | Tipo | Clave | Descripción |
-|---|---|---|---|
-| id | INT | PK | Unique Identifier |
-| recruitment_id | INT | FK → recruitment | |
-| ... | ... | ... | ... |
+| Abreviatura | Significado |
+|---|---|
+| PK | Primary Key: clave primaria. |
+| FK | Foreign Key: clave foránea. |
+| UK | Unique Key: restricción de unicidad. |
 
-### access_control
-| Columna | Tipo | Clave | Descripción |
-|---|---|---|---|
-| id | INT | PK | Unique Identifier |
-| member_id | INT | FK → member | ``Member`` que accede |
-| employee_id | INT | FK (nullable) | ``Employee`` que autoriza un ``acceso manual`` |
-| access_method | ... | | Cómo se registró el acceso |
-| manually_motif | ... | | Motivo si el acceso fue manual |
-| ... | ... | ... | ... |
+La columna **Obligatorio** indica si el atributo debe tener un valor para poder registrar la entidad. Los campos pendientes de definición se identifican como «Por validar».
 
-### trainer
-| Columna | Tipo | Clave | Descripción |
-|---|---|---|---|
-| id | INT | PK | Unique Identifier |
-| ... | ... | ... | ... |
 
-### training_session
-| Columna | Tipo | Clave | Descripción |
-|---|---|---|---|
-| id | INT | PK | Unique Identifier |
-| trainer_id | INT | FK → trainer | |
-| ... | ... | ... | ... |
+### 2.2. Entidad `COMPANY`
+
+Representa la empresa titular de una o varias sedes del gimnasio.
+
+| Atributo | Tipo | Clave | Obligatorio | Descripción |
+|---|---|---|---|---|
+| `id` | BIGINT | PK | Sí | Identificador único de la empresa. |
+| `name` | STRING | | Sí | Razón social de la empresa. |
+| `tax_id` | STRING | UK | Sí | Identificador fiscal (CIF/NIF/NIE). |
+| `address` | STRING | | Sí | Dirección física de la empresa. |
+| `city` | STRING | | Sí | Ciudad. |
+| `province` | STRING | | Sí | Provincia. |
+| `zip_code` | STRING | | Sí | Código postal. |
+| `phone` | STRING | | Sí | Teléfono de contacto. |
+| `email` | STRING | | Sí | Correo electrónico de contacto. |
+| `website` | STRING | | Por validar | Sitio web de la empresa. |
+| `currency` | STRING | | Sí | Código de moneda ISO 4217. Valor inicial y único admitido: `EUR`. |
+| `status` | BOOL | | Sí | Estado de la empresa (Enabled/Disabled). |
+
+### 2.3. Entidad `VENUE`
+
+Representa cada sede o establecimiento perteneciente a una empresa.
+
+| Atributo | Tipo | Clave | Obligatorio | Descripción |
+|---|---|---|---|---|
+| `id` | BIGINT | PK | Sí | Identificador único de la sede. |
+| `company_id` | BIGINT | FK | Sí | Empresa a la que pertenece la sede. |
+| `name` | STRING | | Sí | Nombre de la sede. |
+| `address` | STRING | | Sí | Dirección física de la sede. |
+| `city` | STRING | | Sí | Ciudad. |
+| `province` | STRING | | Sí | Provincia. |
+| `zip_code` | STRING | | Sí | Código postal. |
+| `email` | STRING | | Sí | Correo electrónico de contacto. |
+| `phone` | STRING | | Sí | Teléfono de contacto. |
+| `status` | BOOL | | Sí | Estado de la sede (Enabled/Disabled). |
+
+### 2.4. Entidad `PERSON`
+
+Almacena los datos personales y de identificación de las personas registradas en el sistema, independientemente de los perfiles que puedan tener.
+
+| Atributo | Tipo | Clave | Obligatorio | Descripción |
+|---|---|---|---|---|
+| `id` | BIGINT | PK | Sí | Identificador único de la persona. |
+| `dni_nie` | STRING | UK | Sí | Documento identificativo de la persona. |
+| `first_name` | STRING | | Sí | Nombre. |
+| `last_name` | STRING | | Sí | Apellidos. |
+| `date_of_birth` | DATE | | Sí | Fecha de nacimiento. |
+| `address` | STRING | | No | Dirección física. |
+| `email` | STRING | | Sí* | Correo electrónico. |
+| `phone` | STRING | | No | Teléfono de contacto. |
+| `status` | BOOL | | Sí | Estado de la persona (Enabled/Disabled). |
+
+\* La obligatoriedad de `email` se conserva para el registro de socios conforme a los requisitos actuales. Su aplicación a personas que únicamente tengan otros perfiles deberá revisarse al definir el contrato de empleados.
+
+### 2.5. Entidad `MEMBER`
+
+Representa el perfil de socio de una persona dentro del gimnasio.
+
+| Atributo | Tipo | Clave | Obligatorio | Descripción |
+|---|---|---|---|---|
+| `id` | BIGINT | PK | Sí | Identificador único del socio. |
+| `person_id` | BIGINT | FK, UK | Sí | Persona asociada al perfil de socio. |
+| `venue_id` | BIGINT | FK | Sí | Sede de referencia del socio. |
+| `status` | BOOL | | Sí | Estado del perfil de socio (Enabled/Disabled). |
+
+### 2.6. Entidad `EMPLOYEE`
+
+Representa el perfil laboral de una persona dentro de la empresa.
+
+| Atributo | Tipo | Clave | Obligatorio | Descripción |
+|---|---|---|---|---|
+| `id` | BIGINT | PK | Sí | Identificador único del empleado. |
+| `person_id` | BIGINT | FK, UK | Sí | Persona asociada al perfil de empleado. |
+| `hire_date` | DATE | | Por validar | Fecha de contratación del empleado. |
+| `department` | STRING | | Por validar | Departamento al que pertenece. |
+| `salary` | DECIMAL | | Por validar | Salario del empleado. |
+| `venue_id` | BIGINT | FK | Sí | Sede a la que está asociado. |
+| `status` | BOOL | | Sí | Estado del empleado (Enabled/Disabled). |
+
+### 2.7. Entidad `INSTALMENT_PLAN`
+
+Representa los planes comerciales disponibles para la contratación de los servicios del gimnasio.
+
+| Atributo | Tipo | Clave | Obligatorio | Descripción |
+|---|---|---|---|---|
+| `id` | BIGINT | PK | Sí | Identificador único del plan. |
+| `name` | STRING | UK | Sí | Nombre del plan. |
+| `duration` | INT | | Sí | Duración del plan expresada en meses. |
+| `price` | DECIMAL | | Sí | Precio total del plan. |
+| `status` | BOOL | | Sí | Estado del plan (Enabled/Disabled). |
+
+La entidad no contempla una frecuencia de pago, ya que la operativa definida para la primera versión establece un único pago por contratación.
+
+### 2.8. Entidad `CONTRACT`
+
+Representa la contratación de un plan por parte de un socio.
+
+| Atributo | Tipo | Clave | Obligatorio | Descripción |
+|---|---|---|---|---|
+| `id` | BIGINT | PK | Sí | Identificador único de la contratación. |
+| `member_id` | BIGINT | FK | Sí | Socio que realiza la contratación. |
+| `instalment_plan_id` | BIGINT | FK | Sí | Plan contratado. |
+| `venue_id` | BIGINT | FK | Sí | Sede donde se formaliza la contratación. |
+| `start_date` | DATETIME | | Sí | Fecha y hora de inicio de la contratación. |
+| `end_date` | DATETIME | | Sí | Fecha y hora de finalización de la contratación. |
+| `status` | ENUM | | Sí | Estado de la contratación. |
+
+Valores permitidos para `status`:
+
+- `pending_payment`
+- `pending_start`
+- `active`
+- `suspended`
+- `expired`
+- `cancelled`
+
+### 2.9. Entidad `PAYMENT`
+
+Representa el pago asociado a una contratación.
+
+| Atributo | Tipo | Clave | Obligatorio | Descripción |
+|---|---|---|---|---|
+| `id` | BIGINT | PK | Sí | Identificador único del pago. |
+| `contract_id` | BIGINT | FK, UK | Sí | Contratación a la que corresponde el pago. |
+| `amount` | DECIMAL | | Sí | Importe abonado. |
+| `payment_date` | DATETIME | | Sí | Fecha y hora del pago. |
+
+La restricción de unicidad de `contract_id` permite asociar como máximo un pago a cada contratación.
+
+### 2.10. Entidad `ACCESS_CONTROL`
+
+Registra los intentos de acceso de los socios a las instalaciones del gimnasio.
+
+| Atributo | Tipo | Clave | Obligatorio | Descripción |
+|---|---|---|---|---|
+| `id` | BIGINT | PK | Sí | Identificador único del registro de acceso. |
+| `member_id` | BIGINT | FK | Sí | Socio que intenta acceder. |
+| `venue_id` | BIGINT | FK | Sí | Sede donde se registra el intento de acceso. |
+| `access_method` | ENUM | | Sí | Método utilizado para registrar el acceso. |
+| `access_date` | DATETIME | | Sí | Fecha y hora del intento de acceso. |
+| `result` | ENUM | | Sí | Resultado del intento de acceso. |
+
+Valores permitidos:
+
+- `access_method`: `manual`.
+- `result`: `allowed`, `denied`.
+
+## 3. Entidades previstas para futuras iteraciones
+
+El modelo entidad-relación contempla entidades adicionales que permiten ampliar las funcionalidades del sistema en futuras iteraciones.
+
+Aunque estas entidades forman parte del diseño general de la base de datos, su implementación no se considera prioritaria para la primera entrega.
+
+Su incorporación dependerá de la planificación del equipo, del tiempo disponible y de la validación del alcance del proyecto.
+
+### 3.1. Entidad `TRAINER`
+
+Representa el perfil de entrenador de un empleado.
+
+| Atributo | Tipo | Clave | Obligatorio | Descripción |
+|---|---|---|---|---|
+| `id` | BIGINT | PK | Sí | Identificador único del entrenador. |
+| `employee_id` | BIGINT | FK, UK | Sí | Empleado asociado al perfil de entrenador. |
+| `specialization` | STRING | | Por validar | Especialidad del entrenador. |
+| `certification` | STRING | | Por validar | Certificación del entrenador. |
+| `venue_id` | BIGINT | FK | Sí | Sede a la que está asociado. |
+| `years_experience` | INT | | Por validar | Años de experiencia. |
+| `status` | BOOL | | Sí | Estado del entrenador (Enabled/Disabled). |
+
+### 3.2. Entidad `TRAINING_SESSION`
+
+Representa una sesión o actividad de entrenamiento impartida por un entrenador en una sede.
+
+| Atributo | Tipo | Clave | Obligatorio | Descripción |
+|---|---|---|---|---|
+| `id` | BIGINT | PK | Sí | Identificador único de la sesión. |
+| `name` | STRING | | Por validar | Nombre de la sesión. |
+| `t_session_date` | DATETIME | | Sí | Fecha y hora de la sesión. |
+| `trainer_id` | BIGINT | FK | Sí | Entrenador responsable de la sesión. |
+| `venue_id` | BIGINT | FK | Sí | Sede donde se realiza la sesión. |
+
+### 3.3. Entidad `BOOKING`
+
+Representa la reserva realizada por un socio para una sesión de entrenamiento.
+
+| Atributo | Tipo | Clave | Obligatorio | Descripción |
+|---|---|---|---|---|
+| `id` | BIGINT | PK | Sí | Identificador único de la reserva. |
+| `t_session_id` | BIGINT | FK | Sí | Sesión de entrenamiento reservada. |
+| `member_id` | BIGINT | FK | Sí | Socio que realiza la reserva. |
+| `booking_date` | DATETIME | | Sí | Fecha y hora de la reserva. |
+
+### 3.4. Criterio de incorporación
+
+Las entidades anteriores podrán incorporarse al desarrollo cuando el equipo determine que existe tiempo y capacidad suficientes para abordar sus funcionalidades.
+
+Su inclusión en el diagrama no implica que deban implementarse necesariamente en la primera entrega.
+
+La incorporación de estas entidades requerirá revisar las historias de usuario correspondientes, sus dependencias y las relaciones con el resto del modelo.
+
+
 
 ---
-### Relaciones y cardinalidades adicionales o ajustadas
+## 4. Relaciones y cardinalidades
 
-Se proponen los siguientes ajustes para reflejar la separación entre los datos personales y los perfiles que una persona puede tener dentro del gimnasio, así como completar las relaciones del control de acceso.
+La cardinalidad define cuántos registros de una entidad pueden relacionarse con los registros de otra. En el modelo se utilizan relaciones de uno a muchos (1:N) y de uno a cero o uno (1:0..1).
 
-| Relación                       | Cardinalidad | Explicación                                                                                                                                                                | ¿Incluida en el alcance inicial?     |
-| ------------------------------ | ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------ |
-| `COMPANY → VENUE`              | 1:N          | Una empresa puede tener varias sedes; cada sede pertenece a una única empresa.                                                                | Sí |
-| `person` → `member`            | 1 a 0..1     | Una `person` puede no tener perfil de `member` o tener uno solo. Cada `member` debe corresponder a una única `person`.                                                     | Sí                                   |
-| `person` → `employee`          | 1 a 0..1     | Una `person` puede no tener perfil de `employee` o tener uno solo. Cada `employee` debe corresponder a una única `person`.                                                 | Sí                                   |
-| `venue` → `member`             | 1 a N        | Una `venue` puede tener asociados varios `members`. Cada `member` pertenece a una única `venue` de referencia.                                                             | Sí                                   |
-| `venue` → `employee`           | 1 a N        | Una `venue` puede tener varios `employees`. Cada `employee` está asociado a una única `venue`.                                                                             | Sí                                   |
-| `member` → `contract`          | 1 a N        | Un `member` puede tener varios `contracts` a lo largo del tiempo. Cada `contract` pertenece a un único `member`.                                                           | Sí                                   |
-| `instalment_plan` → `contract` | 1 a N        | Un `instalment_plan` puede estar asociado a muchos `contracts`. Cada `contract` corresponde a un único plan.                                                               | Sí                                   |
-| `venue` → `contract`           | 1 a N        | Una `venue` puede formalizar varios `contracts`. Cada `contract` registra una única `venue` de formalización.                                                              | Sí                                   |
-| `contract` → `payments`        | 1 a 1        | Cada `contract` puede tener un `payments`. Cada `payment` corresponde a un único `contract`.                                                                     | Sí                                   |
-| `member` → `access_control`    | 1 a N        | Un `member` puede tener muchos registros de `access_control`. Cada registro corresponde a un único `member`.                                                               | Sí                                   |
-| `venue` → `access_control`     | 1 a N        | Una `venue` puede tener muchos registros de acceso. Cada registro de `access_control` corresponde a una única `venue`.                                                     | Sí                                   |
-| `trainer` → `training_session` | 1 a N        | Un `trainer` puede impartir varias `training_sessions`. Cada sesión corresponde a un único `trainer`.                                                                      | No                                   |
+### 4.1. Relaciones de las entidades de la primera entrega
+
+| Entidad de origen | Entidad relacionada | Cardinalidad | Descripción |
+|---|---|---|---|
+| `COMPANY` | `VENUE` | 1:N | Una empresa puede tener varias sedes. Cada sede pertenece a una única empresa. |
+| `PERSON` | `MEMBER` | 1:0..1 | Una persona puede tener un perfil de socio o no tenerlo. Cada perfil de socio corresponde a una única persona. |
+| `PERSON` | `EMPLOYEE` | 1:0..1 | Una persona puede tener un perfil de empleado o no tenerlo. Cada perfil de empleado corresponde a una única persona. |
+| `VENUE` | `MEMBER` | 1:N | Una sede puede registrar varios socios. Cada socio queda asociado a una única sede. |
+| `VENUE` | `EMPLOYEE` | 1:N | Una sede puede tener varios empleados. Cada empleado queda asociado a una única sede. |
+| `VENUE` | `CONTRACT` | 1:N | Una sede puede formalizar varias contrataciones. Cada contratación se formaliza en una única sede. |
+| `MEMBER` | `CONTRACT` | 1:N | Un socio puede tener varias contrataciones a lo largo del tiempo. Cada contratación pertenece a un único socio. |
+| `INSTALMENT_PLAN` | `CONTRACT` | 1:N | Un plan puede estar asociado a varias contrataciones. Cada contratación utiliza un único plan. |
+| `CONTRACT` | `PAYMENT` | 1:0..1 | Una contratación puede no tener todavía un pago o tener un único pago asociado. Cada pago corresponde a una única contratación. |
+| `VENUE` | `ACCESS_CONTROL` | 1:N | Una sede puede registrar múltiples eventos de control de acceso. Cada registro corresponde a una única sede. |
+| `MEMBER` | `ACCESS_CONTROL` | 1:N | Un socio puede tener múltiples registros de control de acceso. Cada registro corresponde a un único socio. |
+
+### 4.2. Relaciones previstas para futuras iteraciones
+
+Las siguientes relaciones corresponden a entidades contempladas en el modelo, pero que quedan fuera del alcance de la primera entrega.
+
+| Entidad de origen | Entidad relacionada | Cardinalidad | Descripción |
+|---|---|---|---|
+| `VENUE` | `TRAINER` | 1:N | Una sede puede tener varios entrenadores. Cada entrenador queda asociado a una única sede. |
+| `EMPLOYEE` | `TRAINER` | 1:0..1 | Un empleado puede tener un perfil de entrenador o no tenerlo. Cada perfil de entrenador corresponde a un único empleado. |
+| `VENUE` | `TRAINING_SESSION` | 1:N | Una sede puede organizar varias sesiones de entrenamiento. Cada sesión se realiza en una única sede. |
+| `TRAINER` | `TRAINING_SESSION` | 1:N | Un entrenador puede dirigir varias sesiones. Cada sesión tiene asignado un único entrenador. |
+| `TRAINING_SESSION` | `BOOKING` | 1:N | Una sesión puede recibir varias reservas. Cada reserva corresponde a una única sesión. |
+| `MEMBER` | `BOOKING` | 1:N | Un socio puede realizar varias reservas. Cada reserva corresponde a un único socio. |
+
+### 4.3. Consideraciones sobre las cardinalidades
+
+- En las relaciones 1:N, una entidad del lado de origen puede estar relacionada con cero o más registros de la entidad dependiente.
+- Cada registro del lado dependiente debe estar vinculado a una única entidad de origen.
+- Las relaciones 1:0..1 permiten que una entidad tenga como máximo un registro relacionado, sin exigir que exista.
+- Las relaciones entre `PERSON` y sus perfiles se implementan mediante claves foráneas únicas (`UK`) en `MEMBER.person_id` y `EMPLOYEE.person_id`.
+- La relación entre `CONTRACT` y `PAYMENT` se limita a un máximo de un pago por contratación. La unicidad de `PAYMENT.contract_id` permite garantizar esta restricción.
+- La relación entre `EMPLOYEE` y `TRAINER` también queda limitada a un máximo de un perfil de entrenador por empleado, mediante la unicidad de `TRAINER.employee_id`.
+
+## 5. Aclaraciones sobre relaciones y cardinalidades
+
+Esta sección recoge las restricciones y particularidades de las relaciones del modelo de datos que requieren una explicación adicional para evitar interpretaciones incorrectas.
+
+### 5.1. Relación entre PERSON y MEMBER
+
+- Una persona puede tener como máximo un perfil de socio.
+- La relación se implementa mediante `MEMBER.person_id`, que funciona como clave foránea (`FK`) y tiene una restricción de unicidad (`UK`).
+- Los datos personales se almacenan en `PERSON`, evitando duplicarlos en `MEMBER`.
+
+### 5.2. Relación entre PERSON y EMPLOYEE
+
+- Una persona puede tener como máximo un perfil de empleado.
+- La relación se implementa mediante `EMPLOYEE.person_id`, que funciona como clave foránea (`FK`) y tiene una restricción de unicidad (`UK`).
+- Los datos personales se almacenan en `PERSON`, mientras que `EMPLOYEE` contiene únicamente la información propia de la relación laboral.
+- El modelo permite que una misma persona tenga simultáneamente un perfil de socio y uno de empleado.
+
+### 5.3. Relación entre EMPLOYEE y TRAINER
+
+- Un empleado puede tener como máximo un perfil de entrenador.
+- Cada perfil de entrenador corresponde a un único empleado.
+- La relación se implementa mediante `TRAINER.employee_id`, con una restricción de unicidad (`UK`).
+- Esta entidad queda prevista para futuras iteraciones.
+
+### 5.4. Relación entre CONTRACT y PAYMENT
+
+- Una contratación puede existir sin tener todavía un pago asociado.
+- Cada contratación puede tener como máximo un pago.
+- Cada pago debe corresponder a una única contratación.
+- La restricción de unicidad (`UK`) sobre `PAYMENT.contract_id` garantiza que no se registren varios pagos para una misma contratación.
+- El modelo contempla un único pago por contratación, sin pagos parciales ni fraccionamiento.
+
+### 5.5. Relación entre MEMBER y CONTRACT
+
+- Un socio puede tener varias contrataciones a lo largo del tiempo.
+- Cada contratación pertenece a un único socio.
+- Cada contratación conserva su propia relación con el plan contratado y la sede en la que se formaliza.
+
+### 5.6. Relaciones con VENUE
+
+La entidad `VENUE` permite identificar la sede a la que corresponden diferentes registros del sistema:
+
+- Cada socio queda asociado a una sede.
+- Cada empleado queda asociado a una sede.
+- Cada contratación identifica la sede en la que se formaliza.
+- Cada registro de control de acceso identifica la sede en la que se produce.
+
+Estas relaciones permiten mantener la trazabilidad de la actividad de cada sede dentro de la organización.
+
+### 5.7. Relaciones de futuras iteraciones
+
+Las relaciones que involucran a `TRAINER`, `TRAINING_SESSION` y `BOOKING` se mantienen representadas en el modelo conceptual, aunque su implementación no forma parte del alcance de la primera entrega.
+
+Su incorporación deberá revisarse cuando se desarrollen las funcionalidades correspondientes a entrenadores, sesiones de entrenamiento y reservas.
+---
+## 6. Reglas de negocio reflejadas en el modelo
+
+El modelo de datos incorpora restricciones y reglas de negocio que permiten mantener la integridad y coherencia de la información. Algunas se garantizan mediante claves primarias, claves foráneas y restricciones de unicidad; otras se representan mediante atributos y valores controlados.
+
+### 6.1. Identificación y unicidad
+
+- Cada registro de las entidades dispone de un identificador único (`id`), definido como clave primaria (`PK`).
+- El identificador fiscal de la empresa (`COMPANY.tax_id`) debe ser único.
+- El documento de identidad de la persona (`PERSON.dni_nie`) debe ser único.
+- El nombre del plan (`INSTALMENT_PLAN.name`) debe ser único.
+
+### 6.2. Perfiles de persona
+
+- Los datos personales se almacenan en `PERSON` para evitar su duplicación en las entidades que representan perfiles.
+- Una persona puede tener como máximo un perfil de socio (`MEMBER`).
+- Una persona puede tener como máximo un perfil de empleado (`EMPLOYEE`).
+- Una misma persona puede tener ambos perfiles simultáneamente.
+- La unicidad de `MEMBER.person_id` y `EMPLOYEE.person_id` permite garantizar que no existan varios perfiles del mismo tipo asociados a una persona.
+
+### 6.3. Organización y sedes
+
+- Cada sede (`VENUE`) pertenece a una única empresa (`COMPANY`).
+- Los socios y empleados quedan asociados a una sede.
+- Cada contratación identifica la sede en la que se formaliza.
+- Cada registro de control de acceso identifica la sede en la que se produce.
+
+### 6.4. Planes y contrataciones
+
+- Cada contratación (`CONTRACT`) corresponde a un único socio.
+- Cada contratación utiliza un único plan (`INSTALMENT_PLAN`).
+- Cada contratación se formaliza en una única sede.
+- La duración del plan se expresa en meses.
+- La fecha de inicio y la fecha de finalización de la contratación permiten representar su periodo de vigencia.
+- El estado de la contratación se limita a los siguientes valores:
+
+  - `pending_payment`
+  - `pending_start`
+  - `active`
+  - `suspended`
+  - `expired`
+  - `cancelled`
+
+### 6.5. Pagos
+
+- Cada contratación puede tener como máximo un pago asociado.
+- Una contratación puede existir sin un pago registrado, por ejemplo, mientras se encuentra en estado `pending_payment`.
+- Cada pago pertenece a una única contratación.
+- No se contemplan pagos parciales ni múltiples pagos para una misma contratación.
+- La restricción de unicidad sobre `PAYMENT.contract_id` permite garantizar que una contratación no tenga más de un registro de pago.
+
+### 6.6. Control de acceso
+
+- Cada registro de control de acceso (`ACCESS_CONTROL`) corresponde a un único socio y a una única sede.
+- El método de acceso contemplado en la primera entrega es `manual`.
+- El resultado del control de acceso se limita a los siguientes valores:
+
+  - `allowed`
+  - `denied`
+
+- Los registros permiten conservar un historial de los eventos de control de acceso de cada socio en las distintas sedes.
+
+### 6.7. Moneda de la organización
+
+- La moneda de referencia de la empresa (`COMPANY.currency`) se representa mediante un campo de tipo `STRING`.
+- En la primera entrega se contempla exclusivamente el euro (`EUR`) como moneda admitida.
+- El valor inicial establecido es `EUR`.
 
 
-## Aclaraciones sobre las relaciones y cardinalidades
-
-### 1. Relación entre CONTRACT y PAYMENT
-
-Se propone modificar la cardinalidad de la relación entre `CONTRACT` y `PAYMENT`, pasando de una relación de uno a muchos (`1:N`) a una relación de uno a uno opcional (`1:0..1`).
-
-La propuesta consiste en simplificar la gestión de pagos para la primera versión del sistema, estableciendo que cada contratación pueda tener como máximo un pago, correspondiente al importe completo del contrato.
-
-Con esta modificación:
-
-- Cada `CONTRACT` podrá tener cero o un `PAYMENT`.
-- Cada `PAYMENT` deberá estar asociado obligatoriamente a un único `CONTRACT`.
-- No se contemplarán pagos parciales ni varios pagos asociados a una misma contratación.
-
-Esta simplificación busca reducir la complejidad de implementación, las validaciones necesarias y las pruebas relacionadas con la gestión de pagos, permitiendo concentrar el desarrollo en el flujo principal de contratación y pago.
-
-La propuesta requiere revisar las reglas definidas en el contrato de datos CT-04 para asegurar que sean coherentes con esta modificación.
-
-### 2. Relación entre PERSON y MEMBER
-
-Se establece una relación de uno a uno opcional (`1:0..1`).
-
-Una persona podrá tener como máximo un perfil de socio. Cada socio deberá estar asociado obligatoriamente a una única persona.
-
-### 3. Relación entre PERSON y EMPLOYEE
-
-Se establece una relación de uno a uno opcional (`1:0..1`).
-
-Una persona podrá tener como máximo un perfil de empleado. Cada empleado deberá estar asociado obligatoriamente a una única persona.
-
-### 4. Relación entre VENUE y ACCESS_CONTROL
-
-Se incorpora explícitamente la relación de uno a muchos (`1:N`).
-
-Cada registro de acceso deberá identificar la sede en la que se produjo. Una sede podrá tener múltiples registros de acceso.
-
-### 5. Identificación del usuario que registra un acceso
-
-De acuerdo a lo que hablamos, no se contempla una relación directa entre `EMPLOYEE` y `ACCESS_CONTROL`.
-
-La identificación del usuario que realiza la operación se gestionará mediante el sistema de autenticación y los mecanismos de registro de actividad de Django, evitando duplicar esa información en la entidad de control de acceso.
-
-
-
-**Estado:** propuesta de ajuste pendiente de validación del equipo.
 ---
 
-## Reglas de negocio reflejadas en el modelo
-- Un ``member`` solo puede acceder si tiene una **contratación activa**.
-- El ``access control`` requiere **id del empleado** y **motivo  del registro manual**.
-- _(añade aquí otras reglas)_
+## 7. Decisiones de diseño
+
+En esta sección se documentan las principales decisiones adoptadas durante el diseño del modelo de datos, junto con su justificación. Estas decisiones buscan mantener la coherencia de la información, evitar duplicidades y facilitar la evolución del sistema.
+
+### 7.1. Separación de PERSON y sus perfiles
+
+Se utiliza una entidad común `PERSON` para almacenar los datos personales, separándolos de los perfiles específicos de socio (`MEMBER`) y empleado (`EMPLOYEE`).
+
+Esta estructura permite:
+
+- Evitar la duplicación de datos personales.
+- Mantener una única referencia a la identidad de cada persona.
+- Permitir que una misma persona tenga un perfil de socio y otro de empleado.
+- Incorporar otros perfiles en futuras iteraciones sin duplicar la información personal.
+
+### 7.2. Relación entre CONTRACT y PAYMENT
+
+Se establece una relación de uno a cero o uno entre `CONTRACT` y `PAYMENT`.
+
+Se ha decidido contemplar un único pago por contratación, sin pagos parciales ni múltiples pagos asociados a una misma contratación.
+
+Esta simplificación permite:
+
+- Mantener una relación directa entre contratación y pago.
+- Evitar la gestión de fraccionamientos y pagos parciales.
+- Simplificar la consulta del estado económico de una contratación.
+
+La restricción de unicidad sobre `PAYMENT.contract_id` permite garantizar esta relación.
+
+### 7.3. Eliminación de payment_frequency en INSTALMENT_PLAN
+
+Se ha decidido no incluir el atributo `payment_frequency` en `INSTALMENT_PLAN`.
+
+La primera entrega contempla un único pago por contratación, por lo que no se requiere definir una frecuencia de cobro ni gestionar mensualidades.
+
+La duración del plan se conserva en meses mediante el atributo `duration`.
+
+### 7.4. Representación de la moneda
+
+El atributo `COMPANY.currency` se define como `STRING` en lugar de utilizar un tipo `ENUM`.
+
+Aunque en la primera entrega únicamente se contempla el euro (`EUR`), esta decisión facilita la incorporación de otras monedas en futuras versiones sin tener que modificar la estructura del tipo de dato.
+
+El valor inicial establecido es `EUR` y será la única moneda admitida inicialmente.
+
+### 7.5. Gestión de los estados de CONTRACT
+
+El atributo `CONTRACT.status` se define mediante un conjunto de valores controlados (`ENUM`).
+
+Los estados contemplados son:
+
+- `pending_payment`
+- `pending_start`
+- `active`
+- `suspended`
+- `expired`
+- `cancelled`
+
+Esta decisión permite representar de forma consistente las distintas situaciones de una contratación y facilita su validación desde la lógica de negocio.
+
+### 7.6. Registro de control de acceso
+
+Se incorpora `ACCESS_CONTROL` como entidad independiente para conservar el historial de los eventos de acceso de los socios.
+
+En la primera entrega se contempla exclusivamente el registro manual de accesos, mediante el valor `manual` en `access_method`.
+
+El resultado del control se representa mediante el atributo `result`, con los valores `allowed` y `denied`.
+
+Se ha decidido no incorporar una relación directa con `EMPLOYEE` para identificar a la persona que registra el acceso. La gestión de la identidad del usuario que realiza la operación se delega en el mecanismo de autenticación de Django.
+
+### 7.7. Entidades y funcionalidades previstas para futuras iteraciones
+
+Se mantienen contempladas en el modelo algunas entidades y funcionalidades cuya implementación queda fuera del alcance de la primera entrega.
+
+Entre ellas se encuentran:
+
+- `TRAINER`: perfil específico de los empleados que desempeñan funciones de entrenador.
+- `TRAINING_SESSION`: sesiones de entrenamiento dirigidas por los entrenadores.
+- `BOOKING`: reservas realizadas por los socios para las sesiones de entrenamiento.
+- Tarjetas o pulseras de acceso: mecanismos de identificación que permitirán registrar y gestionar los accesos de los socios mediante dispositivos físicos.
+
+Estas funcionalidades podrán incorporarse en futuras iteraciones, una vez que se definan sus requisitos y se priorice su desarrollo.
+
+### 7.8. Normalización del modelo de datos
+
+Se ha revisado la estructura del modelo tomando como referencia las tres primeras formas normales (1FN, 2FN y 3FN), con el objetivo de reducir la duplicidad de información y mantener la integridad de los datos.
+
+**Primera forma normal (1FN)**
+
+Las entidades utilizan atributos de valores atómicos. No se identifican grupos de atributos repetidos ni listas de valores almacenadas dentro de un mismo registro.
+
+**Segunda forma normal (2FN)**
+
+Las entidades utilizan claves primarias simples, por lo que no se identifican dependencias parciales respecto de claves primarias compuestas.
+
+**Tercera forma normal (3FN)**
+
+La separación entre `PERSON` y sus perfiles `MEMBER` y `EMPLOYEE`, así como entre `INSTALMENT_PLAN`, `CONTRACT` y `PAYMENT`, permite mantener diferenciada la información correspondiente a cada entidad y evitar duplicidades innecesarias.
+
+Durante la revisión se han valorado los siguientes aspectos:
+
+- **Conservación del precio de la contratación:** no se propone añadir un atributo adicional a `CONTRACT`, ya que `PAYMENT.amount` conserva el importe efectivamente abonado. Dado que cada contratación contempla un único pago inicial, las modificaciones posteriores del precio del plan no generan nuevos cargos sobre contrataciones existentes.
+- **Conservación de la duración de la contratación:** no se propone duplicar la duración del plan en `CONTRACT`, ya que `INSTALMENT_PLAN.duration` define su duración y `CONTRACT.start_date` y `CONTRACT.end_date` conservan el periodo de vigencia de cada contratación. La fecha de finalización debe quedar establecida al formalizar la contratación y no recalcularse a partir de modificaciones posteriores del plan.
+- **Sede del entrenador:** se mantiene la estructura actual de `TRAINER` y `EMPLOYEE`, sin modificar sus atributos ni relaciones. Esta cuestión podrá revisarse cuando se definan las reglas funcionales de entrenadores, funcionalidad prevista para futuras iteraciones.
+
+Como resultado de esta revisión, no se consideran necesarios cambios estructurales en el modelo de datos por motivos de normalización.
+
+El análisis constituye una evaluación estructural del modelo propuesto. Su validación definitiva deberá realizarse junto con las reglas de negocio y las dependencias funcionales de las entidades.
 
 ---
 
-## Decisiones de diseño
-- **Pulsera:** queda fuera de esta versión. Se añadirá si hay tiempo, y entonces el ``access control`` pasará a asociarse con ella.
-- **Normalización:** _(indica el nivel y por qué)_
-- **Restricciones:** _(claves únicas, NOT NULL, ON DELETE, etc.)_
+## 8. Pendientes y mejoras futuras
+
+Esta sección recoge las ampliaciones funcionales y los aspectos técnicos que requieren desarrollo o definición adicional en futuras iteraciones.
+
+### 8.1. Incorporación de tarjetas o pulseras de acceso
+
+Se contempla incorporar una entidad específica para gestionar las tarjetas o pulseras físicas utilizadas por los socios como mecanismo de identificación y control de acceso.
+
+Su incorporación requerirá definir:
+
+- Los atributos necesarios para identificar cada tarjeta o pulsera.
+- La relación con el socio al que se encuentra asociada.
+- La gestión de asignaciones, sustituciones y bajas de dispositivos.
+- Su integración con el sistema de control de acceso existente.
+
+Esta funcionalidad queda fuera del alcance de la primera entrega.
+
+### 8.2. Comportamiento referencial de las claves foráneas
+
+Se deberá completar la revisión de las acciones referenciales asociadas a las claves foráneas del modelo de datos.
+
+**ON DELETE**
+
+Se mantendrá el criterio de evitar eliminaciones que provoquen la pérdida de información histórica o de registros relacionados.
+
+Como criterio ya documentado, una sede no podrá eliminarse mientras tenga socios asociados. Para esta relación se contempla `ON DELETE RESTRICT`.
+
+El comportamiento de eliminación del resto de las relaciones deberá revisarse de acuerdo con las reglas de conservación de información de cada entidad.
+
+**ON UPDATE**
+
+Se propone utilizar `ON UPDATE RESTRICT` para las relaciones entre entidades, manteniendo estables los identificadores internos utilizados como claves primarias y foráneas.
+
+Esta propuesta deberá contrastarse con el equipo antes de incorporarla como decisión definitiva.
+
+
 
 ---
 
-## Pendiente / mejoras futuras
-- Incorporar la tabla `pulsera`.
-- _(otras ideas)_
+## Historial de cambios
+
+| Versión | Fecha | Cambios |
+|---|---|---|
+| 0.1 | 10/12/2026 | Creación de la página **Modelo de datos**. Incorporación del diagrama entidad-relación, definición de entidades y atributos, relaciones, cardinalidades, reglas de negocio y decisiones de diseño. |
+| 0.2 | 11/12/2026 | Revisión y reorganización del modelo de datos. Actualización de entidades, atributos y restricciones de obligatoriedad; aclaración de relaciones y cardinalidades; documentación de decisiones de diseño y separación de las entidades previstas para futuras iteraciones. Incorporación de los pendientes relativos a tarjetas o pulseras de acceso y comportamiento referencial. Análisis de normalización del modelo de datos, sin cambios estructurales adicionales. |
+
+
