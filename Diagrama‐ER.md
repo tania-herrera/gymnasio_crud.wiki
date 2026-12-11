@@ -36,7 +36,7 @@ erDiagram
     string last_name "Last name"
     date date_of_birth "Date of birth"
     string phone "Phone"
-    string dni UK "DNI/NIE"
+    string dni_nie UK "DNI/NIE"
     bool status "Enabled/Disabled"
   }
   MEMBER {
@@ -81,7 +81,6 @@ erDiagram
     string name UK "Name"
     int duration "Duration in months"
     decimal price "Price"
-    string payment_frequency "pago_mensual | pago_unico"
     bool status "Enabled/Disabled"
   }
   CONTRACT {
@@ -116,6 +115,7 @@ erDiagram
   VENUE ||--o{ CONTRACT : "formalizes"
   VENUE ||--o{ ACCESS_CONTROL : "logs at"
   VENUE ||--o{ TRAINING_SESSION : "hosts"
+  VENUE ||--o{ TRAINER : "has"
   MEMBER ||--o{ CONTRACT : "signs"
   MEMBER ||--o{ ACCESS_CONTROL : "attempts access"
   MEMBER ||--o{ BOOKING : "books"
