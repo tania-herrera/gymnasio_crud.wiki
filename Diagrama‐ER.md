@@ -85,14 +85,14 @@ erDiagram
     decimal price "Price"
     bool status "Enabled/Disabled"
   }
-  CONTRACTT:::Recruitment {
+  CONTRACT::: Contract {
     bigint id PK "Unique Identifier"
     bigint member_id FK "Member"
     bigint instalment_plan_id FK "Instalment Plan"
     bigint venue_id FK "Venue"
     datetime start_date "Start date"
     datetime end_date "End date"
-    enum status "Status"
+    enum status "pending_payment, pending_start, active, suspended, expired, cancelled"
   }
   PAYMENTS:::Payments {
     bigint id PK "Unique Identifier"
@@ -104,9 +104,9 @@ erDiagram
     bigint id PK "Unique Identifier"
     bigint member_id FK "Member"
     bigint venue_id FK "Venue"
-    enum access_method "Access method"
+    enum access_method "manual"
     datetime access_date "Access date"
-    enum result "Result"
+    enum result "allowed, denied"
   }
 
   COMPANY ||--o{ VENUE : "has"
