@@ -4,8 +4,8 @@ Este nuevo diagrama ER muestra el esquema de la base de datos e ilustra las rela
 
 ```mermaid
 erDiagram
-  COMPANY {
-    bigint id PK
+  COMPANY:::Company {
+    bigint id PK, UK "Unique Identifier"
     string name "Legal Name"
     string tax_id UK "CIF/NIF/NIE"
     string address "Physical Address"
@@ -15,11 +15,11 @@ erDiagram
     string phone "Phone"
     string email "Email address"
     string website "Website"
-    string currency "Currency"
+    string currency "ISO 4217 currency code"
     bool status "Enabled/Disabled"
   }
-  VENUE {
-    bigint id PK
+  VENUE:::Venue {
+    bigint id PK, UK "Unique Identifier"
     bigint company_id FK "Company"
     string name "Name"
     string address "Physical Address"
@@ -30,32 +30,34 @@ erDiagram
     string phone "Phone"
     bool status "Enabled/Disabled"
   }
-  PERSON {
-    bigint id PK
+  PERSON:::Person {
+    bigint id PK "Unique Identifier"
+    string dni_nie UK "DNI/NIE"
     string first_name "First name"
     string last_name "Last name"
     date date_of_birth "Date of birth"
     string phone "Phone"
-    string dni_nie UK "DNI/NIE"
+    string email "Email address"
+    string phone "Phone"
     bool status "Enabled/Disabled"
   }
-  MEMBER {
-    bigint id PK
-    bigint person_id FK, UK "Person (1:0..1)"
+  MEMBER:::Member {
+    bigint id PK "Unique Identifier"
+    bigint person_id FK, UK "Person"
     bigint venue_id FK "Venue"
     bool status "Enabled/Disabled"
   }
-  EMPLOYEE {
-    bigint id PK
-    bigint person_id FK, UK "Person (1:0..1)"
+  EMPLOYEE:::Employee {
+    bigint id PK "Unique Identifier"
+    bigint person_id FK, UK "Person"
     date hire_date "Hire date"
     string department "Department"
     decimal salary "Salary"
     bigint venue_id FK "Venue"
     bool status "Enabled/Disabled"
   }
-  TRAINER {
-    bigint id PK
+  TRAINER:::Trainer {
+    bigint id PK "Unique Identifier"
     bigint employee_id FK, UK "Employee"
     string specialization "Specialization"
     string certification "Certification"
@@ -63,48 +65,48 @@ erDiagram
     int years_experience "Years experience"
     bool status "Enabled/Disabled"
   }
-  TRAINING_SESSION {
-    bigint id PK
+  TRAINING_SESSION:::TrainingSession {
+    bigint id PK "Unique Identifier"
     string name "Name"
     datetime t_session_date "Session date"
     bigint trainer_id FK "Trainer"
     bigint venue_id FK "Venue"
   }
-  BOOKING {
-    bigint id PK
+  BOOKING:::Booking {
+    bigint id PK "Unique Identifier"
     bigint t_session_id FK "Training Session"
     bigint member_id FK "Member"
     datetime booking_date "Booking date"
   }
-  INSTALMENT_PLAN {
-    bigint id PK
+  INSTALMENT_PLAN:::InstalmentPlan {
+    bigint id PK "Unique Identifier"
     string name UK "Name"
     int duration "Duration in months"
     decimal price "Price"
     bool status "Enabled/Disabled"
   }
-  CONTRACT {
-    bigint id PK
+  CONTRACTT:::Recruitment {
+    bigint id PK "Unique Identifier"
     bigint member_id FK "Member"
     bigint instalment_plan_id FK "Instalment Plan"
     bigint venue_id FK "Venue"
     datetime start_date "Start date"
     datetime end_date "End date"
-    string status "Status"
+    enum status "Status"
   }
-  PAYMENT {
-    bigint id PK
-    bigint contract_id FK, UK "Contract (1:0..1)"
+  PAYMENTS:::Payments {
+    bigint id PK "Unique Identifier"
+    bigint contract_id FK, UK "Contract"
     decimal amount "Amount"
     datetime payment_date "Payment date"
   }
-  ACCESS_CONTROL {
-    bigint id PK
+  ACCESS_CONTROL:::AccessControl {
+    bigint id PK "Unique Identifier"
     bigint member_id FK "Member"
     bigint venue_id FK "Venue"
-    string access_method "Access method"
+    enum access_method "Access method"
     datetime access_date "Access date"
-    string result "Result"
+    enum result "Result"
   }
 
   COMPANY ||--o{ VENUE : "has"
