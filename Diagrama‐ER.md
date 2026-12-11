@@ -1,11 +1,13 @@
-Este diagrama ER muestra el esquema de la base de datos e ilustra las relaciones entre las entidades.
+## Diagrama entidad-relación (Mermaid)
+
+Este nuevo diagrama ER muestra el esquema de la base de datos e ilustra las relaciones entre las entidades.
 
 ```mermaid
 erDiagram
-  COMPANY:::Company {
-    bigint id PK, UK "Unique Identifier"
+  COMPANY {
+    bigint id PK
     string name "Legal Name"
-    string tax_id "CIF/NIF/NIE"
+    string tax_id UK "CIF/NIF/NIE"
     string address "Physical Address"
     string city "City"
     string province "Province"
@@ -16,8 +18,8 @@ erDiagram
     string currency "Currency"
     bool status "Enabled/Disabled"
   }
-  VENUE:::Venue {
-    bigint id PK, UK "Unique Identifier"
+  VENUE {
+    bigint id PK
     bigint company_id FK "Company"
     string name "Name"
     string address "Physical Address"
@@ -28,62 +30,62 @@ erDiagram
     string phone "Phone"
     bool status "Enabled/Disabled"
   }
-  PERSON:::Person {
-    bigint id PK "Unique Identifier"
+  PERSON {
+    bigint id PK
     string first_name "First name"
     string last_name "Last name"
     date date_of_birth "Date of birth"
     string phone "Phone"
-    string dni UK "DNI"
+    string dni UK "DNI/NIE"
     bool status "Enabled/Disabled"
   }
-  MEMBER:::Member {
-    bigint id PK "Unique Identifier"
-    bigint person_id FK "Person"
+  MEMBER {
+    bigint id PK
+    bigint person_id FK, UK "Person (1:0..1)"
     bigint venue_id FK "Venue"
     bool status "Enabled/Disabled"
   }
-  EMPLOYEE:::Employee {
-    bigint id PK "Unique Identifier"
-    bigint person_id FK "Person"
+  EMPLOYEE {
+    bigint id PK
+    bigint person_id FK, UK "Person (1:0..1)"
     date hire_date "Hire date"
     string department "Department"
     decimal salary "Salary"
     bigint venue_id FK "Venue"
     bool status "Enabled/Disabled"
   }
-  TRAINER:::Trainer {
-    bigint id PK "Unique Identifier"
-    bigint employee_id FK "Employee"
+  TRAINER {
+    bigint id PK
+    bigint employee_id FK, UK "Employee"
     string specialization "Specialization"
     string certification "Certification"
     bigint venue_id FK "Venue"
     int years_experience "Years experience"
     bool status "Enabled/Disabled"
   }
-  TRAINING_SESSION:::TrainingSession {
-    bigint id PK "Unique Identifier"
+  TRAINING_SESSION {
+    bigint id PK
     string name "Name"
     datetime t_session_date "Session date"
     bigint trainer_id FK "Trainer"
     bigint venue_id FK "Venue"
-    bigint booking_id FK "Booking reference"
   }
-  BOOKING:::Booking {
-    bigint id PK "Unique Identifier"
+  BOOKING {
+    bigint id PK
     bigint t_session_id FK "Training Session"
     bigint member_id FK "Member"
     datetime booking_date "Booking date"
   }
-  INSTALMENT_PLAN:::InstalmentPlan {
-    bigint id PK "Unique Identifier"
-    string name "Name"
-    int duration "Duration in number"
+  INSTALMENT_PLAN {
+    bigint id PK
+    string name UK "Name"
+    int duration "Duration in months"
     decimal price "Price"
+    string payment_frequency "pago_mensual | pago_unico"
     bool status "Enabled/Disabled"
   }
-  RECRUITMENT:::Recruitment {
-    bigint id PK "Unique Identifier"
+  CONTRACT {
+    bigint id PK
     bigint member_id FK "Member"
     bigint instalment_plan_id FK "Instalment Plan"
     bigint venue_id FK "Venue"
@@ -91,40 +93,38 @@ erDiagram
     datetime end_date "End date"
     string status "Status"
   }
-  PAYMENTS:::Payments {
-    bigint id PK "Unique Identifier"
-    bigint recruitment_id FK "Recruitment"
+  PAYMENT {
+    bigint id PK
+    bigint contract_id FK, UK "Contract (1:0..1)"
     decimal amount "Amount"
     datetime payment_date "Payment date"
   }
-  ACCESS_CONTROL:::AccessControl {
-    bigint id PK "Unique Identifier"
+  ACCESS_CONTROL {
+    bigint id PK
     bigint member_id FK "Member"
-    bigint employee_id FK "Employee"
     bigint venue_id FK "Venue"
-    enum access_method "Access method"
+    string access_method "Access method"
     datetime access_date "Access date"
-    enum result "Result"
+    string result "Result"
   }
-  COMPANY ||--o{ VENUE : has
-  VENUE ||--o{ MEMBER : has
-  VENUE ||--o{ EMPLOYEE : employs
-  VENUE ||--o{ RECRUITMENT : initiates
-  VENUE ||--o{ TRAINING_SESSION : hosts
-  MEMBER ||--o{ RECRUITMENT : "make contracts"
-  MEMBER ||--o{ ACCESS_CONTROL : "log in"
-  MEMBER ||--o{ BOOKING : books
-  EMPLOYEE |o--o{ ACCESS_CONTROL : "manually logs"
-  EMPLOYEE ||--o{ TRAINER : "may be assigned trainer role"
-  PERSON ||--o{ EMPLOYEE : "may become"
-  PERSON ||--o{ MEMBER : "may become"
-  RECRUITMENT ||--o{ PAYMENTS : generates
-  INSTALMENT_PLAN ||--o{ RECRUITMENT : "sets out"
-  TRAINING_SESSION ||--o{ BOOKING: "can be booked"
-  TRAINING_SESSION ||--o{ TRAINER: "is led by"
-```
 
-**NOTA:** Generado con el [generador de diagramas ER en Markdown](https://markdown.org/tools/diagrams/er-database/).
+  COMPANY ||--o{ VENUE : "has"
+  PERSON ||--o| MEMBER : "has profile (0..1)"
+  PERSON ||--o| EMPLOYEE : "has profile (0..1)"
+  VENUE ||--o{ MEMBER : "registers"
+  VENUE ||--o{ EMPLOYEE : "employs"
+  VENUE ||--o{ CONTRACT : "formalizes"
+  VENUE ||--o{ ACCESS_CONTROL : "logs at"
+  VENUE ||--o{ TRAINING_SESSION : "hosts"
+  MEMBER ||--o{ CONTRACT : "signs"
+  MEMBER ||--o{ ACCESS_CONTROL : "attempts access"
+  MEMBER ||--o{ BOOKING : "books"
+  INSTALMENT_PLAN ||--o{ CONTRACT : "defines terms"
+  CONTRACT ||--o| PAYMENT : "has at most one (0..1)"
+  EMPLOYEE ||--o| TRAINER : "may be"
+  TRAINER ||--o{ TRAINING_SESSION : "leads"
+  TRAINING_SESSION ||--o{ BOOKING : "receives"
+```
 
 <!-- <img width="800" height="600" alt="diagrama_er_gimnasio" src="https://github.com/user-attachments/assets/505d6e79-573d-48fb-9761-7e051fbc6038" /> -->
 
