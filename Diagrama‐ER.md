@@ -1,6 +1,6 @@
 # Modelo de datos
 
-> **Versión:** 0.2
+> **Versión:** 0.3
 > **Fecha:** 11/12/2026
 > **Estado:** Propuesta de trabajo abierta a comentarios del equipo.
 
@@ -108,7 +108,13 @@ erDiagram
     bigint venue_id FK "Venue"
     datetime start_date "Start date"
     datetime end_date "End date"
+  }
+CONTRACT_STATUS_HISTORY:::ContractStatusHistory {
+    bigint id PK "Unique Identifier"
+    bigint contract_id FK "Contract"
     enum status "pending_payment, pending_start, active, suspended, expired, cancelled"
+    datetime changed_at "Status change date"
+    string observation "Status change observation"
   }
   PAYMENT::: Payment {
     bigint id PK "Unique Identifier"
@@ -139,6 +145,7 @@ erDiagram
   MEMBER ||--o{ BOOKING : "books"
   INSTALMENT_PLAN ||--o{ CONTRACT : "defines terms"
   CONTRACT ||--o| PAYMENT : "has at most one (0..1)"
+  CONTRACT ||--o{ CONTRACT_STATUS_HISTORY : "has status history"
   EMPLOYEE ||--o| TRAINER : "may be"
   TRAINER ||--o{ TRAINING_SESSION : "leads"
   TRAINING_SESSION ||--o{ BOOKING : "receives"
@@ -272,7 +279,18 @@ Representa la contratación de un plan por parte de un socio.
 | `venue_id` | BIGINT | FK | Sí | Sede donde se formaliza la contratación. |
 | `start_date` | DATETIME | | Sí | Fecha y hora de inicio de la contratación. |
 | `end_date` | DATETIME | | Sí | Fecha y hora de finalización de la contratación. |
-| `status` | ENUM | | Sí | Estado de la contratación. |
+
+### 2.9. Entidad `CONTRACT_STATUS_HISTORY`
+
+Registra el historial de cambios de estado de una contratación. Cada vez que una contratación cambia de estado, se genera un nuevo registro, conservando los estados anteriores para mantener la trazabilidad de su evolución.
+
+| Atributo | Tipo | Clave | Obligatorio | Descripción |
+|---|---|---|---|---|
+| `id` | BIGINT | PK | Sí | Identificador único del registro de historial. |
+| `contract_id` | BIGINT | FK | Sí | Contratación a la que corresponde el cambio de estado. |
+| `status` | ENUM | | Sí | Nuevo estado de la contratación. |
+| `changed_at` | DATETIME | | Sí | Fecha y hora en que se registra el cambio de estado. |
+| `observation` | TEXT | | Condicional | Observación asociada al cambio de estado. Es obligatoria cuando el estado es `cancelled`. |
 
 Valores permitidos para `status`:
 
@@ -283,7 +301,16 @@ Valores permitidos para `status`:
 - `expired`
 - `cancelled`
 
-### 2.9. Entidad `PAYMENT`
+**Reglas de funcionamiento:**
+
+- Al crear una contratación, se genera el primer registro del historial con el estado inicial `pending_payment`.
+- Cada cambio de estado genera un nuevo registro en `CONTRACT_STATUS_HISTORY`. Los registros anteriores no se modifican ni se eliminan.
+- El atributo `changed_at` registra el momento en que se produce cada transición.
+- Cuando una contratación pasa al estado `cancelled`, el atributo `observation` debe incluir el motivo de la cancelación.
+- El estado actual de la contratación se obtiene consultando el registro más reciente de su historial.
+- La creación de una contratación y de su primer registro de historial debe realizarse dentro de una misma transacción para garantizar la consistencia de los datos.
+
+### 2.10. Entidad `PAYMENT`
 
 Representa el pago asociado a una contratación.
 
@@ -296,7 +323,7 @@ Representa el pago asociado a una contratación.
 
 La restricción de unicidad de `contract_id` permite asociar como máximo un pago a cada contratación.
 
-### 2.10. Entidad `ACCESS_CONTROL`
+### 2.11. Entidad `ACCESS_CONTROL`
 
 Registra los intentos de acceso de los socios a las instalaciones del gimnasio.
 
@@ -387,6 +414,7 @@ La cardinalidad define cuántos registros de una entidad pueden relacionarse con
 | `MEMBER` | `CONTRACT` | 1:N | Un socio puede tener varias contrataciones a lo largo del tiempo. Cada contratación pertenece a un único socio. |
 | `INSTALMENT_PLAN` | `CONTRACT` | 1:N | Un plan puede estar asociado a varias contrataciones. Cada contratación utiliza un único plan. |
 | `CONTRACT` | `PAYMENT` | 1:0..1 | Una contratación puede no tener todavía un pago o tener un único pago asociado. Cada pago corresponde a una única contratación. |
+| `CONTRACT` | `CONTRACT_STATUS_HISTORY` | 1:N | Una contratación puede tener varios registros de historial de estado. Cada registro de historial corresponde a una única contratación. |
 | `VENUE` | `ACCESS_CONTROL` | 1:N | Una sede puede registrar múltiples eventos de control de acceso. Cada registro corresponde a una única sede. |
 | `MEMBER` | `ACCESS_CONTROL` | 1:N | Un socio puede tener múltiples registros de control de acceso. Cada registro corresponde a un único socio. |
 
@@ -693,5 +721,7 @@ Esta propuesta deberá contrastarse con el equipo antes de incorporarla como dec
 |---|---|---|
 | 0.1 | 10/12/2026 | Creación de la página **Modelo de datos**. Incorporación del diagrama entidad-relación, definición de entidades y atributos, relaciones, cardinalidades, reglas de negocio y decisiones de diseño. |
 | 0.2 | 11/12/2026 | Revisión y reorganización del modelo de datos. Actualización de entidades, atributos y restricciones de obligatoriedad; aclaración de relaciones y cardinalidades; documentación de decisiones de diseño y separación de las entidades previstas para futuras iteraciones. Incorporación de los pendientes relativos a tarjetas o pulseras de acceso y comportamiento referencial. Análisis de normalización del modelo de datos, sin cambios estructurales adicionales. |
+| 0.3 | 11/12/2026 | Incorporación de la entidad `CONTRACT_STATUS_HISTORY` para registrar el historial de cambios de estado de las contrataciones. Se elimina el atributo `status` de `CONTRACT` y se establece la relación 1:N entre ambas entidades. Actualización del diccionario de entidades, el diagrama entidad-relación y la tabla de relaciones y cardinalidades. |
+
 
 
