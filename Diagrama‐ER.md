@@ -36,7 +36,7 @@ erDiagram
     string first_name "First name"
     string last_name "Last name"
     date date_of_birth "Date of birth"
-    string phone "Phone"
+    string address "Physical Address"
     string email "Email address"
     string phone "Phone"
     bool status "Enabled/Disabled"
