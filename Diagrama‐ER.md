@@ -189,16 +189,71 @@ Entidades y atributos
 | ... | ... | ... | ... |
 
 ---
+### Relaciones y cardinalidades adicionales o ajustadas
 
-## Relaciones y cardinalidad
-| Relación | Cardinalidad | Explicación |
-|---|---|---|
-| member → recruitment | 1 a N | Un ``member`` puede tener varias recruitments a lo largo del tiempo |
-| instalment_plan → recruitment | 1 a N | Un ``instalment plan`` puede contratarlo muchos members |
-| recruitment → payments | 1 a N | Cada ``recruitment`` genera uno o varios ``payments`` |
-| member → access_control | 1 a N | Un ``member`` puede registrar muchos ``access control`` |
-| trainer → training_session | 1 a N | Un ``trainer`` puede impartir varias ``training sessions`` |
+Se proponen los siguientes ajustes para reflejar la separación entre los datos personales y los perfiles que una persona puede tener dentro del gimnasio, así como completar las relaciones del control de acceso.
 
+| Relación                       | Cardinalidad | Explicación                                                                                                                                                                | ¿Incluida en el alcance inicial?     |
+| ------------------------------ | ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------ |
+| `COMPANY → VENUE`              | 1:N          | Una empresa puede tener varias sedes; cada sede pertenece a una única empresa.                                                                | Sí |
+| `person` → `member`            | 1 a 0..1     | Una `person` puede no tener perfil de `member` o tener uno solo. Cada `member` debe corresponder a una única `person`.                                                     | Sí                                   |
+| `person` → `employee`          | 1 a 0..1     | Una `person` puede no tener perfil de `employee` o tener uno solo. Cada `employee` debe corresponder a una única `person`.                                                 | Sí                                   |
+| `venue` → `member`             | 1 a N        | Una `venue` puede tener asociados varios `members`. Cada `member` pertenece a una única `venue` de referencia.                                                             | Sí                                   |
+| `venue` → `employee`           | 1 a N        | Una `venue` puede tener varios `employees`. Cada `employee` está asociado a una única `venue`.                                                                             | Sí                                   |
+| `member` → `contract`          | 1 a N        | Un `member` puede tener varios `contracts` a lo largo del tiempo. Cada `contract` pertenece a un único `member`.                                                           | Sí                                   |
+| `instalment_plan` → `contract` | 1 a N        | Un `instalment_plan` puede estar asociado a muchos `contracts`. Cada `contract` corresponde a un único plan.                                                               | Sí                                   |
+| `venue` → `contract`           | 1 a N        | Una `venue` puede formalizar varios `contracts`. Cada `contract` registra una única `venue` de formalización.                                                              | Sí                                   |
+| `contract` → `payments`        | 1 a 1        | Cada `contract` puede tener un `payments`. Cada `payment` corresponde a un único `contract`.                                                                     | Sí                                   |
+| `member` → `access_control`    | 1 a N        | Un `member` puede tener muchos registros de `access_control`. Cada registro corresponde a un único `member`.                                                               | Sí                                   |
+| `venue` → `access_control`     | 1 a N        | Una `venue` puede tener muchos registros de acceso. Cada registro de `access_control` corresponde a una única `venue`.                                                     | Sí                                   |
+| `trainer` → `training_session` | 1 a N        | Un `trainer` puede impartir varias `training_sessions`. Cada sesión corresponde a un único `trainer`.                                                                      | No                                   |
+
+
+## Aclaraciones sobre las relaciones y cardinalidades
+
+### 1. Relación entre CONTRACT y PAYMENT
+
+Se propone modificar la cardinalidad de la relación entre `CONTRACT` y `PAYMENT`, pasando de una relación de uno a muchos (`1:N`) a una relación de uno a uno opcional (`1:0..1`).
+
+La propuesta consiste en simplificar la gestión de pagos para la primera versión del sistema, estableciendo que cada contratación pueda tener como máximo un pago, correspondiente al importe completo del contrato.
+
+Con esta modificación:
+
+- Cada `CONTRACT` podrá tener cero o un `PAYMENT`.
+- Cada `PAYMENT` deberá estar asociado obligatoriamente a un único `CONTRACT`.
+- No se contemplarán pagos parciales ni varios pagos asociados a una misma contratación.
+
+Esta simplificación busca reducir la complejidad de implementación, las validaciones necesarias y las pruebas relacionadas con la gestión de pagos, permitiendo concentrar el desarrollo en el flujo principal de contratación y pago.
+
+La propuesta requiere revisar las reglas definidas en el contrato de datos CT-04 para asegurar que sean coherentes con esta modificación.
+
+### 2. Relación entre PERSON y MEMBER
+
+Se establece una relación de uno a uno opcional (`1:0..1`).
+
+Una persona podrá tener como máximo un perfil de socio. Cada socio deberá estar asociado obligatoriamente a una única persona.
+
+### 3. Relación entre PERSON y EMPLOYEE
+
+Se establece una relación de uno a uno opcional (`1:0..1`).
+
+Una persona podrá tener como máximo un perfil de empleado. Cada empleado deberá estar asociado obligatoriamente a una única persona.
+
+### 4. Relación entre VENUE y ACCESS_CONTROL
+
+Se incorpora explícitamente la relación de uno a muchos (`1:N`).
+
+Cada registro de acceso deberá identificar la sede en la que se produjo. Una sede podrá tener múltiples registros de acceso.
+
+### 5. Identificación del usuario que registra un acceso
+
+De acuerdo a lo que hablamos, no se contempla una relación directa entre `EMPLOYEE` y `ACCESS_CONTROL`.
+
+La identificación del usuario que realiza la operación se gestionará mediante el sistema de autenticación y los mecanismos de registro de actividad de Django, evitando duplicar esa información en la entidad de control de acceso.
+
+
+
+**Estado:** propuesta de ajuste pendiente de validación del equipo.
 ---
 
 ## Reglas de negocio reflejadas en el modelo
