@@ -103,7 +103,6 @@ erDiagram
     bigint employee_id FK "Employee"
     bigint venue_id FK "Venue"
     enum access_method "Access method"
-    string manually_motif "Manually Motif"
     datetime access_date "Access date"
     enum result "Result"
   }
