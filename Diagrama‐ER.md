@@ -46,6 +46,28 @@ erDiagram
     string phone "Phone"
     bool status "Enabled/Disabled"
   }
+  DJANGO_USER:::User {
+    int id PK "Unique Identifier"
+    string username UK "Username"
+    string password "Password"
+    string email "Email address"
+    string first_name "First name"
+    string last_name "Last name"
+    bool is_active "Is active?"
+    bool is_staff "Is staff?"
+    bool is_superuser "Is superuser?"
+    datetime date_joined "Date joined"
+    datetime last_login "Last login"
+  }
+  DJANGO_GROUP:::Group {
+    bigint id PK, UK "Unique Identifier"
+    string name "Name"
+  }
+  DJANGO_USER_GROUPS:::UserGroups {
+    bigint id PK "Unique Identifier"
+    bigint user_id FK, UK "User"
+    bigint groups_id FK "Groups"
+  }
   PERSON:::Person {
     bigint id PK "Unique Identifier"
     string dni_nie UK "DNI/NIE"
@@ -61,6 +83,7 @@ erDiagram
     bigint id PK "Unique Identifier"
     bigint person_id FK, UK "Person"
     bigint venue_id FK "Venue"
+    bigint user_id FK, UK "User"
     bool status "Enabled/Disabled"
   }
   EMPLOYEE:::Employee {
@@ -109,7 +132,7 @@ erDiagram
     datetime start_date "Start date"
     datetime end_date "End date"
   }
-CONTRACT_STATUS_HISTORY:::ContractStatusHistory {
+  CONTRACT_STATUS_HISTORY:::ContractStatusHistory {
     bigint id PK "Unique Identifier"
     bigint contract_id FK "Contract"
     enum status "pending_payment, pending_start, active, suspended, expired, cancelled"
@@ -124,13 +147,16 @@ CONTRACT_STATUS_HISTORY:::ContractStatusHistory {
   }
   ACCESS_CONTROL:::AccessControl {
     bigint id PK "Unique Identifier"
-    bigint member_id FK "Member"
+    bigint user_id FK "User"
     bigint venue_id FK "Venue"
     enum access_method "manual"
     datetime access_date "Access date"
     enum result "allowed, denied"
   }
 
+  DJANGO_USER ||--o{ DJANGO_GROUP : "has"
+  DJANGO_USER_GROUPS ||--o{ DJANGO_USER : "has"
+  DJANGO_USER_GROUPS ||--o{ DJANGO_GROUP : "has"
   COMPANY ||--o{ VENUE : "has"
   PERSON ||--o| MEMBER : "has profile (0..1)"
   PERSON ||--o| EMPLOYEE : "has profile (0..1)"
@@ -140,6 +166,7 @@ CONTRACT_STATUS_HISTORY:::ContractStatusHistory {
   VENUE ||--o{ ACCESS_CONTROL : "logs at"
   VENUE ||--o{ TRAINING_SESSION : "hosts"
   VENUE ||--o{ TRAINER : "has"
+  MEMBER ||--o{ DJANGO_USER : "may take into account"
   MEMBER ||--o{ CONTRACT : "signs"
   MEMBER ||--o{ ACCESS_CONTROL : "attempts access"
   MEMBER ||--o{ BOOKING : "books"
@@ -149,9 +176,8 @@ CONTRACT_STATUS_HISTORY:::ContractStatusHistory {
   EMPLOYEE ||--o| TRAINER : "may be"
   TRAINER ||--o{ TRAINING_SESSION : "leads"
   TRAINING_SESSION ||--o{ BOOKING : "receives"
+  DJANGO_USER ||--o{ ACCESS_CONTROL : "logs access"
 ```
-
-<!-- <img width="800" height="600" alt="diagrama_er_gimnasio" src="https://github.com/user-attachments/assets/505d6e79-573d-48fb-9761-7e051fbc6038" /> -->
 
 ---
 
