@@ -2,7 +2,7 @@
 
 > **Versión:** 0.5
 > **Fecha:** 14/12/2026
-> **Estado:** Revisión propuesta en el PR #14 de `gymnasio-wiki-sync`. Actualiza el ciclo de vida de las contrataciones, la disponibilidad de los planes y las reglas de fechas. No sustituye la referencia acordada v0.4 hasta que esta revisión sea integrada y validada.
+> **Estado:** Revisión propuesta. Actualiza el ciclo de vida de las contrataciones, la disponibilidad de los planes y las reglas de fechas. No sustituye la referencia acordada v0.4 hasta que esta revisión sea integrada y validada.
 
 ## Objetivo
 
