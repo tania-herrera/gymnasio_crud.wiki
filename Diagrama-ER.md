@@ -1,8 +1,8 @@
 # Modelo de datos
 
-> **Versión:** 0.3
-> **Fecha:** 11/12/2026
-> **Estado:** Propuesta de trabajo abierta a comentarios del equipo.
+> **Versión:** 0.5
+> **Fecha:** 14/12/2026
+> **Estado:** Revisión propuesta en el PR #14 de `gymnasio-wiki-sync`. Actualiza el ciclo de vida de las contrataciones, la disponibilidad de los planes y las reglas de fechas. No sustituye la referencia acordada v0.4 hasta que esta revisión sea integrada y validada.
 
 ## Objetivo
 
@@ -65,11 +65,12 @@ erDiagram
   }
   DJANGO_USER_GROUPS:::UserGroups {
     bigint id PK "Unique Identifier"
-    bigint user_id FK, UK "User"
+    int user_id FK "User"
     bigint groups_id FK "Groups"
   }
   PERSON:::Person {
     bigint id PK "Unique Identifier"
+    int user_id FK, UK "Functional Django account (NOT NULL)"
     string dni_nie UK "DNI/NIE"
     string first_name "First name"
     string last_name "Last name"
@@ -83,7 +84,6 @@ erDiagram
     bigint id PK "Unique Identifier"
     bigint person_id FK, UK "Person"
     bigint venue_id FK "Venue"
-    bigint user_id FK, UK "User"
     bool status "Enabled/Disabled"
   }
   EMPLOYEE:::Employee {
@@ -135,7 +135,7 @@ erDiagram
   CONTRACT_STATUS_HISTORY:::ContractStatusHistory {
     bigint id PK "Unique Identifier"
     bigint contract_id FK "Contract"
-    enum status "pending_payment, pending_start, active, suspended, expired, cancelled"
+    enum status "pending_payment, pending_start, active, expired, cancelled"
     datetime changed_at "Status change date"
     string observation "Status change observation"
   }
@@ -147,17 +147,19 @@ erDiagram
   }
   ACCESS_CONTROL:::AccessControl {
     bigint id PK "Unique Identifier"
-    bigint user_id FK "User"
+    int user_id FK "Member account (DJANGO_USER)"
+    int registered_by_id FK "Employee account (DJANGO_USER)"
     bigint venue_id FK "Venue"
     enum access_method "manual"
     datetime access_date "Access date"
     enum result "allowed, denied"
   }
 
-  DJANGO_USER ||--o{ DJANGO_GROUP : "has"
-  DJANGO_USER_GROUPS ||--o{ DJANGO_USER : "has"
-  DJANGO_USER_GROUPS ||--o{ DJANGO_GROUP : "has"
+  %% Django authentication tables: represented here, not implemented as project models.
+  DJANGO_USER ||--o{ DJANGO_USER_GROUPS : "belongs to groups"
+  DJANGO_GROUP ||--o{ DJANGO_USER_GROUPS : "contains users"
   COMPANY ||--o{ VENUE : "has"
+  DJANGO_USER o|--|| PERSON : "account (optional for admin/technical users)"
   PERSON ||--o| MEMBER : "has profile (0..1)"
   PERSON ||--o| EMPLOYEE : "has profile (0..1)"
   VENUE ||--o{ MEMBER : "registers"
@@ -166,9 +168,8 @@ erDiagram
   VENUE ||--o{ ACCESS_CONTROL : "logs at"
   VENUE ||--o{ TRAINING_SESSION : "hosts"
   VENUE ||--o{ TRAINER : "has"
-  MEMBER ||--o{ DJANGO_USER : "may take into account"
   MEMBER ||--o{ CONTRACT : "signs"
-  MEMBER ||--o{ ACCESS_CONTROL : "attempts access"
+  DJANGO_USER ||--o{ ACCESS_CONTROL : "user_id (member)"
   MEMBER ||--o{ BOOKING : "books"
   INSTALMENT_PLAN ||--o{ CONTRACT : "defines terms"
   CONTRACT ||--o| PAYMENT : "has at most one (0..1)"
@@ -176,8 +177,10 @@ erDiagram
   EMPLOYEE ||--o| TRAINER : "may be"
   TRAINER ||--o{ TRAINING_SESSION : "leads"
   TRAINING_SESSION ||--o{ BOOKING : "receives"
-  DJANGO_USER ||--o{ ACCESS_CONTROL : "logs access"
+  DJANGO_USER ||--o{ ACCESS_CONTROL : "registered_by_id (employee)"
 ```
+
+**Regla de negocio — no solapamiento de contrataciones:** una misma persona no puede tener dos contrataciones formalizadas cuyos periodos de vigencia se solapen. La validación se realiza a través de su perfil `MEMBER`. Una contratación cancelada no bloquea una nueva.
 
 ---
 
@@ -204,6 +207,8 @@ La columna **Obligatorio** indica si el atributo debe tener un valor para poder 
 
 Representa la empresa titular de una o varias sedes del gimnasio.
 
+En la primera entrega se contempla una única empresa y una sede operativa. La relación con `VENUE` permite representar la ampliación futura a varias sedes de esa misma empresa. La existencia de la entidad `COMPANY` no implica que el sistema ya implemente multi-tenant ni que garantice el aislamiento de varias empresas independientes.
+
 | Atributo | Tipo | Clave | Obligatorio | Descripción |
 |---|---|---|---|---|
 | `id` | BIGINT | PK | Sí | Identificador único de la empresa. |
@@ -221,7 +226,7 @@ Representa la empresa titular de una o varias sedes del gimnasio.
 
 ### 2.3. Entidad `VENUE`
 
-Representa cada sede o establecimiento perteneciente a una empresa.
+Representa cada sede o establecimiento perteneciente a una empresa. La primera entrega utiliza una sede; la estructura permite asociar varias sedes a una misma empresa en una ampliación multisede.
 
 | Atributo | Tipo | Clave | Obligatorio | Descripción |
 |---|---|---|---|---|
@@ -238,11 +243,12 @@ Representa cada sede o establecimiento perteneciente a una empresa.
 
 ### 2.4. Entidad `PERSON`
 
-Almacena los datos personales y de identificación de las personas registradas en el sistema, independientemente de los perfiles que puedan tener.
+Almacena los datos personales y de identificación de las personas que utilizan el sistema mediante una cuenta funcional. Cada registro de `PERSON` está vinculado obligatoriamente a una cuenta de autenticación de Django mediante `user_id`. Una cuenta de Django puede existir sin registro `PERSON` cuando se trate de una cuenta administrativa o técnica que no represente a una persona usuaria del gimnasio. Las cuentas funcionales con acceso a operaciones del sistema deben estar vinculadas a una persona, que podrá tener perfil de socio, de empleado o ambos.
 
 | Atributo | Tipo | Clave | Obligatorio | Descripción |
 |---|---|---|---|---|
 | `id` | BIGINT | PK | Sí | Identificador único de la persona. |
+| `user_id` | INT | FK, UK | Sí | Cuenta funcional de autenticación asociada en `DJANGO_USER`. La FK obligatoria y única garantiza que cada persona tenga exactamente una cuenta y que una cuenta no se vincule a varias personas. |
 | `dni_nie` | STRING | UK | Sí | Documento identificativo de la persona. |
 | `first_name` | STRING | | Sí | Nombre. |
 | `last_name` | STRING | | Sí | Apellidos. |
@@ -267,7 +273,7 @@ Representa el perfil de socio de una persona dentro del gimnasio.
 
 ### 2.6. Entidad `EMPLOYEE`
 
-Representa el perfil laboral de una persona dentro de la empresa.
+Representa el perfil laboral de una persona dentro de la empresa. Para la primera entrega se contempla registrar aquí al personal que necesite acceder y operar el sistema; la recepción es el primer caso de uso identificado. No se requiere una entidad específica `RECEPTIONIST`: la función de recepción se gestionará mediante grupos o permisos de Django. La configuración de grupos, permisos y alta de cuentas queda pendiente de definición en Diseño técnico.
 
 | Atributo | Tipo | Clave | Obligatorio | Descripción |
 |---|---|---|---|---|
@@ -290,6 +296,8 @@ Representa los planes comerciales disponibles para la contratación de los servi
 | `duration` | INT | | Sí | Duración del plan expresada en meses. |
 | `price` | DECIMAL | | Sí | Precio total del plan. |
 | `status` | BOOL | | Sí | Estado del plan (Enabled/Disabled). |
+
+`INSTALMENT_PLAN.status` controla exclusivamente la disponibilidad del plan para nuevas contrataciones. Desactivar un plan no modifica, invalida ni suspende las contrataciones existentes que lo referencian. La vigencia y el acceso de cada socio se determinan mediante su `CONTRACT`, el pago registrado en `PAYMENT`, el estado vigente de `CONTRACT_STATUS_HISTORY` y las fechas de la contratación.
 
 La entidad no contempla una frecuencia de pago, ya que la operativa definida para la primera versión establece un único pago por contratación.
 
@@ -323,18 +331,18 @@ Valores permitidos para `status`:
 - `pending_payment`
 - `pending_start`
 - `active`
-- `suspended`
 - `expired`
 - `cancelled`
 
 **Reglas de funcionamiento:**
 
-- Al crear una contratación, se genera el primer registro del historial con el estado inicial `pending_payment`.
-- Cada cambio de estado genera un nuevo registro en `CONTRACT_STATUS_HISTORY`. Los registros anteriores no se modifican ni se eliminan.
+- `pending_payment` se utiliza como estado inicial transitorio dentro de la transacción de formalización. En una contratación confirmada puede conservarse como primer evento del historial; no se mantiene como borrador independiente ni como estado actual después de completar la operación.
+- Cuando el pago se confirma, se guardan la contratación, el registro inicial del historial, el pago y la transición al estado final (`pending_start` o `active`) dentro de una única transacción.
+- Si el pago no se confirma o la persona que registra abandona el proceso, la transacción se revierte y no queda persistida una contratación, un pago, un historial ni un borrador.
+- Cada cambio de estado formalizado genera un nuevo registro en `CONTRACT_STATUS_HISTORY`. Los registros anteriores no se modifican ni se eliminan.
 - El atributo `changed_at` registra el momento en que se produce cada transición.
 - Cuando una contratación pasa al estado `cancelled`, el atributo `observation` debe incluir el motivo de la cancelación.
 - El estado actual de la contratación se obtiene consultando el registro más reciente de su historial.
-- La creación de una contratación y de su primer registro de historial debe realizarse dentro de una misma transacción para garantizar la consistencia de los datos.
 
 ### 2.10. Entidad `PAYMENT`
 
@@ -351,12 +359,13 @@ La restricción de unicidad de `contract_id` permite asociar como máximo un pag
 
 ### 2.11. Entidad `ACCESS_CONTROL`
 
-Registra los intentos de acceso de los socios a las instalaciones del gimnasio.
+Registra los intentos de acceso de los socios a las instalaciones del gimnasio y la cuenta del empleado que realiza el registro manual.
 
 | Atributo | Tipo | Clave | Obligatorio | Descripción |
 |---|---|---|---|---|
 | `id` | BIGINT | PK | Sí | Identificador único del registro de acceso. |
-| `member_id` | BIGINT | FK | Sí | Socio que intenta acceder. |
+| `user_id` | INT | FK | Sí | Cuenta de `DJANGO_USER` correspondiente al socio cuyo acceso se registra. |
+| `registered_by_id` | INT | FK | Sí | Cuenta de `DJANGO_USER` correspondiente al empleado que registra el acceso. |
 | `venue_id` | BIGINT | FK | Sí | Sede donde se registra el intento de acceso. |
 | `access_method` | ENUM | | Sí | Método utilizado para registrar el acceso. |
 | `access_date` | DATETIME | | Sí | Fecha y hora del intento de acceso. |
@@ -366,6 +375,8 @@ Valores permitidos:
 
 - `access_method`: `manual`.
 - `result`: `allowed`, `denied`.
+
+Las dos claves foráneas apuntan a `DJANGO_USER`, pero representan funciones distintas: `user_id` identifica la cuenta de la persona socia cuyo acceso se registra y `registered_by_id` identifica la cuenta del empleado que realiza la operación. La correspondencia de cada cuenta con el perfil adecuado (`MEMBER` o `EMPLOYEE`) debe comprobarse en la lógica de la aplicación; la clave foránea por sí sola únicamente garantiza que la cuenta exista.
 
 ## 3. Entidades previstas para futuras iteraciones
 
@@ -431,18 +442,20 @@ La cardinalidad define cuántos registros de una entidad pueden relacionarse con
 
 | Entidad de origen | Entidad relacionada | Cardinalidad | Descripción |
 |---|---|---|---|
-| `COMPANY` | `VENUE` | 1:N | Una empresa puede tener varias sedes. Cada sede pertenece a una única empresa. |
+| `COMPANY` | `VENUE` | 1:N | Una empresa puede tener varias sedes. Cada sede pertenece a una única empresa. En la primera entrega se contempla una empresa y una sede; la ampliación multisede queda prevista para el futuro. |
+| `DJANGO_USER` | `PERSON` | 0..1:1 | Cada persona debe estar vinculada a una única cuenta de Django. Una cuenta puede no tener persona asociada si es administrativa o técnica; una cuenta funcional con acceso a operaciones del sistema debe estar vinculada a una persona. |
 | `PERSON` | `MEMBER` | 1:0..1 | Una persona puede tener un perfil de socio o no tenerlo. Cada perfil de socio corresponde a una única persona. |
 | `PERSON` | `EMPLOYEE` | 1:0..1 | Una persona puede tener un perfil de empleado o no tenerlo. Cada perfil de empleado corresponde a una única persona. |
 | `VENUE` | `MEMBER` | 1:N | Una sede puede registrar varios socios. Cada socio queda asociado a una única sede. |
 | `VENUE` | `EMPLOYEE` | 1:N | Una sede puede tener varios empleados. Cada empleado queda asociado a una única sede. |
 | `VENUE` | `CONTRACT` | 1:N | Una sede puede formalizar varias contrataciones. Cada contratación se formaliza en una única sede. |
-| `MEMBER` | `CONTRACT` | 1:N | Un socio puede tener varias contrataciones a lo largo del tiempo. Cada contratación pertenece a un único socio. |
+| `MEMBER` | `CONTRACT` | 1:N | Un socio puede tener varias contrataciones sucesivas, pero no dos contrataciones formalizadas con periodos de vigencia solapados. Cada contratación pertenece a un único socio. Una contratación cancelada no bloquea una nueva. |
 | `INSTALMENT_PLAN` | `CONTRACT` | 1:N | Un plan puede estar asociado a varias contrataciones. Cada contratación utiliza un único plan. |
 | `CONTRACT` | `PAYMENT` | 1:0..1 | Una contratación puede no tener todavía un pago o tener un único pago asociado. Cada pago corresponde a una única contratación. |
 | `CONTRACT` | `CONTRACT_STATUS_HISTORY` | 1:N | Una contratación puede tener varios registros de historial de estado. Cada registro de historial corresponde a una única contratación. |
 | `VENUE` | `ACCESS_CONTROL` | 1:N | Una sede puede registrar múltiples eventos de control de acceso. Cada registro corresponde a una única sede. |
-| `MEMBER` | `ACCESS_CONTROL` | 1:N | Un socio puede tener múltiples registros de control de acceso. Cada registro corresponde a un único socio. |
+| `DJANGO_USER` (socio) | `ACCESS_CONTROL` | 1:N | Una cuenta de socio puede aparecer en múltiples registros como la persona cuyo acceso se registra (`user_id`). |
+| `DJANGO_USER` (empleado) | `ACCESS_CONTROL` | 1:N | Una cuenta de empleado puede aparecer en múltiples registros como la persona que registra el acceso (`registered_by_id`). |
 
 ### 4.2. Relaciones previstas para futuras iteraciones
 
@@ -500,9 +513,11 @@ Esta sección recoge las restricciones y particularidades de las relaciones del 
 
 ### 5.5. Relación entre MEMBER y CONTRACT
 
-- Un socio puede tener varias contrataciones a lo largo del tiempo.
+- Un socio puede tener varias contrataciones a lo largo del tiempo, siempre que sus periodos de vigencia no se solapen.
 - Cada contratación pertenece a un único socio.
 - Cada contratación conserva su propia relación con el plan contratado y la sede en la que se formaliza.
+- La restricción se aplica a las contrataciones formalizadas de un mismo socio. Una contratación cancelada no bloquea la formalización de otra.
+- Los periodos se interpretan como intervalos semiabiertos `[start_date, end_date)`: el inicio se incluye y el final se excluye. Por tanto, una contratación puede comenzar exactamente cuando termina la anterior.
 
 ### 5.6. Relaciones con VENUE
 
@@ -520,6 +535,17 @@ Estas relaciones permiten mantener la trazabilidad de la actividad de cada sede 
 Las relaciones que involucran a `TRAINER`, `TRAINING_SESSION` y `BOOKING` se mantienen representadas en el modelo conceptual, aunque su implementación no forma parte del alcance de la primera entrega.
 
 Su incorporación deberá revisarse cuando se desarrollen las funcionalidades correspondientes a entrenadores, sesiones de entrenamiento y reservas.
+
+### 5.8. Relación entre DJANGO_USER, PERSON y ACCESS_CONTROL
+
+- Cada registro de `PERSON` debe estar asociado a una única cuenta de `DJANGO_USER`.
+- La relación se implementa mediante `PERSON.user_id`, que es obligatoria y única.
+- Una cuenta administrativa o técnica de `DJANGO_USER` puede existir sin un registro `PERSON`. Las cuentas funcionales con acceso a operaciones del sistema deben tener una persona asociada.
+- Una misma persona puede tener simultáneamente los perfiles `MEMBER` y `EMPLOYEE`, manteniendo una sola cuenta de usuario.
+- En `ACCESS_CONTROL.user_id` se identifica la cuenta del socio cuyo acceso se registra.
+- En `ACCESS_CONTROL.registered_by_id` se identifica la cuenta del empleado que realiza el registro manual.
+- Ambas claves foráneas apuntan a `DJANGO_USER`. La aplicación debe validar que la cuenta indicada en cada campo corresponde al perfil esperado.
+
 ---
 ## 6. Reglas de negocio reflejadas en el modelo
 
@@ -535,6 +561,9 @@ El modelo de datos incorpora restricciones y reglas de negocio que permiten mant
 ### 6.2. Perfiles de persona
 
 - Los datos personales se almacenan en `PERSON` para evitar su duplicación en las entidades que representan perfiles.
+- Cada registro de `PERSON` debe estar vinculado a una única cuenta de `DJANGO_USER` mediante `PERSON.user_id`, que es FK, UNIQUE y NOT NULL.
+- Una cuenta de `DJANGO_USER` no puede estar asociada a más de un registro de `PERSON`; las cuentas administrativas o técnicas pueden no tener persona asociada.
+- Las cuentas funcionales que acceden a operaciones del sistema deben estar vinculadas a una persona. Esta condición se valida en la lógica de la aplicación y en la gestión de permisos, ya que la FK desde `PERSON` no obliga por sí sola a que toda cuenta tenga persona.
 - Una persona puede tener como máximo un perfil de socio (`MEMBER`).
 - Una persona puede tener como máximo un perfil de empleado (`EMPLOYEE`).
 - Una misma persona puede tener ambos perfiles simultáneamente.
@@ -549,38 +578,46 @@ El modelo de datos incorpora restricciones y reglas de negocio que permiten mant
 
 ### 6.4. Planes y contrataciones
 
+- `INSTALMENT_PLAN.status` indica si el plan puede utilizarse para crear nuevas contrataciones; no determina la validez de las contrataciones existentes.
+- Desactivar un plan no altera el estado, el pago, las fechas ni el acceso asociado a las contrataciones ya registradas.
+- Una vez que un plan tiene contrataciones asociadas, sus condiciones comerciales (`name`, `duration` y `price`) se conservan sin cambios. Para ofrecer nuevas condiciones o una promoción se crea otro registro de `INSTALMENT_PLAN`.
 - Cada contratación (`CONTRACT`) corresponde a un único socio.
 - Cada contratación utiliza un único plan (`INSTALMENT_PLAN`).
 - Cada contratación se formaliza en una única sede.
+- Una misma persona no puede tener dos contrataciones formalizadas cuyos periodos de vigencia se solapen. La validación se realiza a través de su perfil `MEMBER`; una contratación cancelada no bloquea una nueva contratación. Los periodos se interpretan como intervalos semiabiertos `[start_date, end_date)`, por lo que el instante de finalización no forma parte de la vigencia y una nueva contratación puede comenzar en ese mismo instante. La comprobación corresponde a la lógica de negocio y se realiza antes de confirmar la formalización.
 - La duración del plan se expresa en meses.
 - La fecha de inicio y la fecha de finalización de la contratación permiten representar su periodo de vigencia.
+- La fecha de formalización de una contratación se obtiene de `PAYMENT.payment_date` cuando el pago se confirma.
+- `pending_payment` se utiliza como estado inicial transitorio dentro de la transacción de formalización y puede conservarse como primer evento del historial de una contratación confirmada. Si el pago no se confirma o se abandona la operación, la transacción se revierte y no queda persistida una contratación, un pago, un historial ni un borrador. Al confirmarse el pago, se registra el estado formalizado que corresponda; el abandono no se registra como `cancelled`.
+- Solo una contratación en estado `active` pasa a `expired` al alcanzar `end_date`. Una contratación `cancelled` conserva ese estado y no se transforma en `expired`.
+- `CONTRACT.end_date` se calcula sumando a `CONTRACT.start_date` la duración en meses de `INSTALMENT_PLAN.duration`. Si el mes de destino no contiene el mismo día, se utiliza su último día. `end_date` representa el límite exclusivo de vigencia: la contratación deja de estar vigente al llegar ese instante.
 - El estado de la contratación se limita a los siguientes valores:
 
   - `pending_payment`
   - `pending_start`
   - `active`
-  - `suspended`
   - `expired`
   - `cancelled`
 
 ### 6.5. Pagos
 
 - Cada contratación puede tener como máximo un pago asociado.
-- Una contratación puede existir sin un pago registrado, por ejemplo, mientras se encuentra en estado `pending_payment`.
+- La relación permite cero o un pago. Durante la formalización, `pending_payment` es un estado transitorio y el pago se registra en ese mismo proceso; no se contempla un periodo de espera para completar el pago.
 - Cada pago pertenece a una única contratación.
 - No se contemplan pagos parciales ni múltiples pagos para una misma contratación.
 - La restricción de unicidad sobre `PAYMENT.contract_id` permite garantizar que una contratación no tenga más de un registro de pago.
 
 ### 6.6. Control de acceso
 
-- Cada registro de control de acceso (`ACCESS_CONTROL`) corresponde a un único socio y a una única sede.
-- El método de acceso contemplado en la primera entrega es `manual`.
+- Cada registro de control de acceso (`ACCESS_CONTROL`) identifica una cuenta de socio (`user_id`), una cuenta de empleado que realiza el registro (`registered_by_id`) y una sede (`venue_id`).
+- El método de acceso contemplado en la primera entrega es `manual`; el registro lo realiza un empleado.
 - El resultado del control de acceso se limita a los siguientes valores:
 
   - `allowed`
   - `denied`
 
 - Los registros permiten conservar un historial de los eventos de control de acceso de cada socio en las distintas sedes.
+- La lógica de la aplicación debe comprobar que `user_id` corresponde a una cuenta vinculada a un perfil `MEMBER` y que `registered_by_id` corresponde a una cuenta vinculada a un perfil `EMPLOYEE`.
 
 ### 6.7. Moneda de la organización
 
@@ -597,12 +634,12 @@ En esta sección se documentan las principales decisiones adoptadas durante el d
 
 ### 7.1. Separación de PERSON y sus perfiles
 
-Se utiliza una entidad común `PERSON` para almacenar los datos personales, separándolos de los perfiles específicos de socio (`MEMBER`) y empleado (`EMPLOYEE`).
+Se utiliza una entidad común `PERSON` para almacenar los datos personales, separándolos de los perfiles específicos de socio (`MEMBER`) y empleado (`EMPLOYEE`). Cada registro de `PERSON` se vincula obligatoriamente a una única cuenta de autenticación de Django mediante `PERSON.user_id`. Las cuentas administrativas o técnicas pueden existir sin persona asociada; las cuentas funcionales con acceso a operaciones del sistema deben estar vinculadas a una persona.
 
 Esta estructura permite:
 
 - Evitar la duplicación de datos personales.
-- Mantener una única referencia a la identidad de cada persona.
+- Mantener una única referencia a la identidad de cada persona y a su cuenta de autenticación.
 - Permitir que una misma persona tenga un perfil de socio y otro de empleado.
 - Incorporar otros perfiles en futuras iteraciones sin duplicar la información personal.
 
@@ -636,20 +673,19 @@ Aunque en la primera entrega únicamente se contempla el euro (`EUR`), esta deci
 
 El valor inicial establecido es `EUR` y será la única moneda admitida inicialmente.
 
-### 7.5. Gestión de los estados de CONTRACT
+### 7.5. Gestión de los estados de `CONTRACT_STATUS_HISTORY`
 
-El atributo `CONTRACT.status` se define mediante un conjunto de valores controlados (`ENUM`).
+El atributo `CONTRACT_STATUS_HISTORY.status` se define mediante un conjunto de valores controlados (`ENUM`). `CONTRACT` no almacena un campo de estado; el estado actual se obtiene del registro más reciente de su historial.
 
 Los estados contemplados son:
 
 - `pending_payment`
 - `pending_start`
 - `active`
-- `suspended`
 - `expired`
 - `cancelled`
 
-Esta decisión permite representar de forma consistente las distintas situaciones de una contratación y facilita su validación desde la lógica de negocio.
+El estado `pending_payment` se utiliza como estado inicial transitorio dentro de la transacción de formalización y puede conservarse como primer evento del historial de una contratación confirmada; no se persiste como borrador independiente ni permanece como estado actual después de completar la operación. La contratación, el registro inicial del historial, el pago y el primer estado formalizado se confirman dentro de una única transacción. Si el pago no se confirma o la persona que registra abandona el proceso, la transacción se revierte y no queda persistida una contratación, un pago, un historial ni un borrador. La fecha de formalización se obtiene de `PAYMENT.payment_date` cuando el pago se confirma. Al confirmarse el pago, la contratación pasará a `pending_start` si `start_date` es futura o a `active` si la vigencia ya comenzó. Al llegar `start_date`, una contratación pagada en `pending_start` pasará a `active`. Solo una contratación en estado `active` pasará a `expired` al alcanzar `end_date`. Una contratación `cancelled` conserva ese estado y no pasa a `expired`. La cancelación podrá registrarse únicamente desde los estados permitidos por el contrato CT-05.
 
 ### 7.6. Registro de control de acceso
 
@@ -659,7 +695,7 @@ En la primera entrega se contempla exclusivamente el registro manual de accesos,
 
 El resultado del control se representa mediante el atributo `result`, con los valores `allowed` y `denied`.
 
-Se ha decidido no incorporar una relación directa con `EMPLOYEE` para identificar a la persona que registra el acceso. La gestión de la identidad del usuario que realiza la operación se delega en el mecanismo de autenticación de Django.
+Cada registro identifica mediante `user_id` la cuenta de Django del socio cuyo acceso se registra y mediante `registered_by_id` la cuenta de Django del empleado que realiza la operación. Ambas referencias apuntan a `DJANGO_USER`; la lógica de la aplicación debe comprobar que cada cuenta corresponde al perfil esperado.
 
 ### 7.7. Entidades y funcionalidades previstas para futuras iteraciones
 
@@ -674,7 +710,13 @@ Entre ellas se encuentran:
 
 Estas funcionalidades podrán incorporarse en futuras iteraciones, una vez que se definan sus requisitos y se priorice su desarrollo.
 
-### 7.8. Normalización del modelo de datos
+### 7.8. Alcance organizativo y evolución multisede
+
+El alcance funcional de la primera entrega contempla una empresa y una sede operativa. La relación `COMPANY`–`VENUE` permite incorporar varias sedes de una misma empresa en una evolución posterior.
+
+El modelo contiene la entidad `COMPANY`, pero eso no demuestra que exista soporte multi-tenant completo. La operación con varias empresas independientes requeriría evaluar cómo se limita cada consulta y operación a la empresa correspondiente, cómo se aplican los permisos y cómo se evita el acceso cruzado a los datos. La afirmación de que podría resolverse mediante configuración queda como orientación técnica pendiente de comprobación, no como capacidad implementada ni requisito actual.
+
+### 7.9. Normalización del modelo de datos
 
 Se ha revisado la estructura del modelo tomando como referencia las tres primeras formas normales (1FN, 2FN y 3FN), con el objetivo de reducir la duplicidad de información y mantener la integridad de los datos.
 
@@ -748,6 +790,7 @@ Esta propuesta deberá contrastarse con el equipo antes de incorporarla como dec
 | 0.1 | 10/12/2026 | Creación de la página **Modelo de datos**. Incorporación del diagrama entidad-relación, definición de entidades y atributos, relaciones, cardinalidades, reglas de negocio y decisiones de diseño. |
 | 0.2 | 11/12/2026 | Revisión y reorganización del modelo de datos. Actualización de entidades, atributos y restricciones de obligatoriedad; aclaración de relaciones y cardinalidades; documentación de decisiones de diseño y separación de las entidades previstas para futuras iteraciones. Incorporación de los pendientes relativos a tarjetas o pulseras de acceso y comportamiento referencial. Análisis de normalización del modelo de datos, sin cambios estructurales adicionales. |
 | 0.3 | 11/12/2026 | Incorporación de la entidad `CONTRACT_STATUS_HISTORY` para registrar el historial de cambios de estado de las contrataciones. Se elimina el atributo `status` de `CONTRACT` y se establece la relación 1:N entre ambas entidades. Actualización del diccionario de entidades, el diagrama entidad-relación y la tabla de relaciones y cardinalidades. |
-
+| 0.4 | 12/12/2026 | Actualización del diagrama ER y de las secciones descriptivas para alinear la relación obligatoria 1:1 entre `DJANGO_USER` y `PERSON`, la identificación de socio y empleado en `ACCESS_CONTROL`, y sus relaciones y reglas correspondientes. |
+| 0.5 | 14/12/2026 | Revisión del ciclo de estados de `CONTRACT_STATUS_HISTORY` y eliminación de la suspensión por impago; precisión de `INSTALMENT_PLAN.status` como disponibilidad para nuevas contrataciones; formalización mediante un pago único realizado en el mismo proceso de contratación; definición del cálculo de `CONTRACT.end_date`; vencimiento únicamente desde `active` y conservación terminal de `cancelled`; corrección de la sección 7.5; aclaración de la relación opcional entre cuenta administrativa/técnica y `PERSON`; delimitación del alcance multisede y de la posible evaluación futura de multi-tenant; incorporación de la regla de no solapamiento de contrataciones de una misma persona; formalización transaccional sin persistencia de borradores; confirmación del perfil `EMPLOYEE` para personal con acceso, con recepción como primer caso; precisión visual y textual de la restricción de no solapamiento entre contrataciones. |
 
 
