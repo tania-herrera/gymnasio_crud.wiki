@@ -1,8 +1,8 @@
 # Modelo de datos
 
-> **Versión:** 0.5
+> **Versión:** 0.6
 > **Fecha:** 14/12/2026
-> **Estado:** Revisión propuesta. Actualiza el ciclo de vida de las contrataciones, la disponibilidad de los planes y las reglas de fechas. No sustituye la referencia acordada v0.4 hasta que esta revisión sea integrada y validada.
+> **Estado:** Versión 0.6 integrada en `main` de `gymnasio-wiki-sync` y adoptada como referencia estructural vigente mediante la actualización de DEC-013.
 
 ## Objetivo
 
@@ -147,7 +147,7 @@ erDiagram
   }
   ACCESS_CONTROL:::AccessControl {
     bigint id PK "Unique Identifier"
-    int user_id FK "Member account (DJANGO_USER)"
+    bigint member_id FK "Member profile (MEMBER; NOT NULL)"
     int registered_by_id FK "Employee account (DJANGO_USER)"
     bigint venue_id FK "Venue"
     enum access_method "manual"
@@ -169,7 +169,7 @@ erDiagram
   VENUE ||--o{ TRAINING_SESSION : "hosts"
   VENUE ||--o{ TRAINER : "has"
   MEMBER ||--o{ CONTRACT : "signs"
-  DJANGO_USER ||--o{ ACCESS_CONTROL : "user_id (member)"
+  MEMBER ||--o{ ACCESS_CONTROL : "member_id (member)"
   MEMBER ||--o{ BOOKING : "books"
   INSTALMENT_PLAN ||--o{ CONTRACT : "defines terms"
   CONTRACT ||--o| PAYMENT : "has at most one (0..1)"
@@ -179,6 +179,8 @@ erDiagram
   TRAINING_SESSION ||--o{ BOOKING : "receives"
   DJANGO_USER ||--o{ ACCESS_CONTROL : "registered_by_id (employee)"
 ```
+
+**Criterio de esta revisión:** `ACCESS_CONTROL.member_id` se define como FK obligatoria (`NOT NULL`) hacia `MEMBER`. La operación registra únicamente intentos de socios identificados mediante DNI/NIE. Cuando no exista una persona o un perfil de socio asociado al documento introducido, no se crea un registro en `ACCESS_CONTROL`. La persistencia de denegaciones de socios identificados queda descrita como comportamiento funcional del contrato CT-06, no como una FK opcional.
 
 **Regla de negocio — no solapamiento de contrataciones:** una misma persona no puede tener dos contrataciones formalizadas cuyos periodos de vigencia se solapen. La validación se realiza a través de su perfil `MEMBER`. Una contratación cancelada no bloquea una nueva.
 
@@ -359,13 +361,13 @@ La restricción de unicidad de `contract_id` permite asociar como máximo un pag
 
 ### 2.11. Entidad `ACCESS_CONTROL`
 
-Registra los intentos de acceso de los socios a las instalaciones del gimnasio y la cuenta del empleado que realiza el registro manual.
+Registra los intentos de acceso manual de los socios identificados y la cuenta del empleado que realiza la operación.
 
 | Atributo | Tipo | Clave | Obligatorio | Descripción |
 |---|---|---|---|---|
 | `id` | BIGINT | PK | Sí | Identificador único del registro de acceso. |
-| `user_id` | INT | FK | Sí | Cuenta de `DJANGO_USER` correspondiente al socio cuyo acceso se registra. |
-| `registered_by_id` | INT | FK | Sí | Cuenta de `DJANGO_USER` correspondiente al empleado que registra el acceso. |
+| `member_id` | BIGINT | FK | Sí | Perfil `MEMBER` al que corresponde el intento. La FK es obligatoria (`NOT NULL`). |
+| `registered_by_id` | INT | FK | Sí | Cuenta autenticada de `DJANGO_USER` del empleado que registra el intento. |
 | `venue_id` | BIGINT | FK | Sí | Sede donde se registra el intento de acceso. |
 | `access_method` | ENUM | | Sí | Método utilizado para registrar el acceso. |
 | `access_date` | DATETIME | | Sí | Fecha y hora del intento de acceso. |
@@ -376,7 +378,7 @@ Valores permitidos:
 - `access_method`: `manual`.
 - `result`: `allowed`, `denied`.
 
-Las dos claves foráneas apuntan a `DJANGO_USER`, pero representan funciones distintas: `user_id` identifica la cuenta de la persona socia cuyo acceso se registra y `registered_by_id` identifica la cuenta del empleado que realiza la operación. La correspondencia de cada cuenta con el perfil adecuado (`MEMBER` o `EMPLOYEE`) debe comprobarse en la lógica de la aplicación; la clave foránea por sí sola únicamente garantiza que la cuenta exista.
+`member_id` identifica de forma obligatoria el perfil del socio, sin pasar por su cuenta de Django ni añadir una relación con `PERSON`. El perfil permite llegar a la persona y a su DNI/NIE. `registered_by_id` conserva una finalidad diferente: identifica la cuenta Django autenticada del empleado que realiza el registro. La aplicación debe comprobar que esa cuenta corresponde a un perfil `EMPLOYEE` activo. Los intentos con DNI/NIE sin persona o perfil `MEMBER` asociado no generan un registro en esta entidad.
 
 ## 3. Entidades previstas para futuras iteraciones
 
@@ -454,7 +456,7 @@ La cardinalidad define cuántos registros de una entidad pueden relacionarse con
 | `CONTRACT` | `PAYMENT` | 1:0..1 | Una contratación puede no tener todavía un pago o tener un único pago asociado. Cada pago corresponde a una única contratación. |
 | `CONTRACT` | `CONTRACT_STATUS_HISTORY` | 1:N | Una contratación puede tener varios registros de historial de estado. Cada registro de historial corresponde a una única contratación. |
 | `VENUE` | `ACCESS_CONTROL` | 1:N | Una sede puede registrar múltiples eventos de control de acceso. Cada registro corresponde a una única sede. |
-| `DJANGO_USER` (socio) | `ACCESS_CONTROL` | 1:N | Una cuenta de socio puede aparecer en múltiples registros como la persona cuyo acceso se registra (`user_id`). |
+| `MEMBER` | `ACCESS_CONTROL` | 1:N | Un perfil de socio puede aparecer en múltiples registros de acceso. Cada registro de acceso corresponde obligatoriamente a un único perfil `MEMBER`. |
 | `DJANGO_USER` (empleado) | `ACCESS_CONTROL` | 1:N | Una cuenta de empleado puede aparecer en múltiples registros como la persona que registra el acceso (`registered_by_id`). |
 
 ### 4.2. Relaciones previstas para futuras iteraciones
@@ -536,15 +538,15 @@ Las relaciones que involucran a `TRAINER`, `TRAINING_SESSION` y `BOOKING` se man
 
 Su incorporación deberá revisarse cuando se desarrollen las funcionalidades correspondientes a entrenadores, sesiones de entrenamiento y reservas.
 
-### 5.8. Relación entre DJANGO_USER, PERSON y ACCESS_CONTROL
+### 5.8. Relación entre DJANGO_USER, PERSON, MEMBER y ACCESS_CONTROL
 
-- Cada registro de `PERSON` debe estar asociado a una única cuenta de `DJANGO_USER`.
-- La relación se implementa mediante `PERSON.user_id`, que es obligatoria y única.
+- Cada registro de `PERSON` debe estar asociado a una única cuenta de `DJANGO_USER` mediante `PERSON.user_id`, que es obligatoria y única.
 - Una cuenta administrativa o técnica de `DJANGO_USER` puede existir sin un registro `PERSON`. Las cuentas funcionales con acceso a operaciones del sistema deben tener una persona asociada.
 - Una misma persona puede tener simultáneamente los perfiles `MEMBER` y `EMPLOYEE`, manteniendo una sola cuenta de usuario.
-- En `ACCESS_CONTROL.user_id` se identifica la cuenta del socio cuyo acceso se registra.
-- En `ACCESS_CONTROL.registered_by_id` se identifica la cuenta del empleado que realiza el registro manual.
-- Ambas claves foráneas apuntan a `DJANGO_USER`. La aplicación debe validar que la cuenta indicada en cada campo corresponde al perfil esperado.
+- En la propuesta de `ACCESS_CONTROL`, `member_id` identifica directamente el perfil `MEMBER` cuyo acceso se comprueba; no se utiliza `PERSON.user_id` para identificar al socio.
+- `registered_by_id` sigue apuntando a `DJANGO_USER` y representa la cuenta autenticada del empleado que realiza el registro. La aplicación debe comprobar que dispone del perfil `EMPLOYEE` y de los permisos necesarios.
+- No se incorpora una relación directa entre `ACCESS_CONTROL` y `PERSON`: el perfil `MEMBER` ya permite llegar a la persona y a su DNI/NIE.
+- `member_id` es obligatorio (`NOT NULL`). Los intentos con DNI/NIE que no permita localizar un perfil `MEMBER` no se registran en `ACCESS_CONTROL`.
 
 ---
 ## 6. Reglas de negocio reflejadas en el modelo
@@ -609,15 +611,13 @@ El modelo de datos incorpora restricciones y reglas de negocio que permiten mant
 
 ### 6.6. Control de acceso
 
-- Cada registro de control de acceso (`ACCESS_CONTROL`) identifica una cuenta de socio (`user_id`), una cuenta de empleado que realiza el registro (`registered_by_id`) y una sede (`venue_id`).
+- La propuesta relaciona cada registro de `ACCESS_CONTROL` directamente con el perfil `MEMBER` mediante `member_id`, además de identificar la cuenta autenticada del empleado mediante `registered_by_id` y la sede mediante `venue_id`.
 - El método de acceso contemplado en la primera entrega es `manual`; el registro lo realiza un empleado.
-- El resultado del control de acceso se limita a los siguientes valores:
-
-  - `allowed`
-  - `denied`
-
-- Los registros permiten conservar un historial de los eventos de control de acceso de cada socio en las distintas sedes.
-- La lógica de la aplicación debe comprobar que `user_id` corresponde a una cuenta vinculada a un perfil `MEMBER` y que `registered_by_id` corresponde a una cuenta vinculada a un perfil `EMPLOYEE`.
+- El resultado del control de acceso se limita a `allowed` y `denied`.
+- La aplicación debe comprobar el estado del perfil `MEMBER`, de su `PERSON`, de la sede y la existencia de una contratación activa y vigente conforme a CT-06.
+- `registered_by_id` debe obtenerse de la cuenta autenticada y validarse contra un perfil `EMPLOYEE` con permisos suficientes; el cliente no puede elegirlo.
+- No se añade una relación directa con `PERSON` ni se utiliza la cuenta del socio como referencia del intento.
+- `member_id` es obligatorio y solo se conserva en `ACCESS_CONTROL` el intento asociado a un perfil `MEMBER` identificado. No se persiste el DNI/NIE de una persona sin perfil de socio mediante esta entidad.
 
 ### 6.7. Moneda de la organización
 
@@ -689,13 +689,15 @@ El estado `pending_payment` se utiliza como estado inicial transitorio dentro de
 
 ### 7.6. Registro de control de acceso
 
-Se incorpora `ACCESS_CONTROL` como entidad independiente para conservar el historial de los eventos de acceso de los socios.
+`ACCESS_CONTROL` conserva el historial de los intentos de acceso manual de los socios identificados.
 
-En la primera entrega se contempla exclusivamente el registro manual de accesos, mediante el valor `manual` en `access_method`.
+Cada registro se relaciona directamente con un perfil `MEMBER` mediante `member_id`, FK obligatoria (`NOT NULL`). Se conserva `registered_by_id` como referencia a la cuenta Django autenticada del empleado que realiza el registro. No se añade una FK directa a `PERSON` ni se utiliza la cuenta Django del socio como referencia del acceso.
 
-El resultado del control se representa mediante el atributo `result`, con los valores `allowed` y `denied`.
+El método de acceso de la primera entrega es `manual`, mediante `access_method`. El resultado se representa mediante `result`, con los valores `allowed` y `denied`.
 
-Cada registro identifica mediante `user_id` la cuenta de Django del socio cuyo acceso se registra y mediante `registered_by_id` la cuenta de Django del empleado que realiza la operación. Ambas referencias apuntan a `DJANGO_USER`; la lógica de la aplicación debe comprobar que cada cuenta corresponde al perfil esperado.
+La identificación se realiza mediante DNI/NIE → `PERSON` → `MEMBER`. Si el DNI/NIE no permite localizar un perfil `MEMBER`, no se genera un registro en `ACCESS_CONTROL`. Cuando el socio sí está identificado, se conserva el intento tanto si el resultado es `allowed` como si es `denied`. La elegibilidad se determina conforme a CT-06.
+
+Esta versión 0.6 incorpora los ajustes del control de acceso manual y constituye la referencia estructural vigente conforme a DEC-013.
 
 ### 7.7. Entidades y funcionalidades previstas para futuras iteraciones
 
@@ -792,5 +794,6 @@ Esta propuesta deberá contrastarse con el equipo antes de incorporarla como dec
 | 0.3 | 11/12/2026 | Incorporación de la entidad `CONTRACT_STATUS_HISTORY` para registrar el historial de cambios de estado de las contrataciones. Se elimina el atributo `status` de `CONTRACT` y se establece la relación 1:N entre ambas entidades. Actualización del diccionario de entidades, el diagrama entidad-relación y la tabla de relaciones y cardinalidades. |
 | 0.4 | 12/12/2026 | Actualización del diagrama ER y de las secciones descriptivas para alinear la relación obligatoria 1:1 entre `DJANGO_USER` y `PERSON`, la identificación de socio y empleado en `ACCESS_CONTROL`, y sus relaciones y reglas correspondientes. |
 | 0.5 | 14/12/2026 | Revisión del ciclo de estados de `CONTRACT_STATUS_HISTORY` y eliminación de la suspensión por impago; precisión de `INSTALMENT_PLAN.status` como disponibilidad para nuevas contrataciones; formalización mediante un pago único realizado en el mismo proceso de contratación; definición del cálculo de `CONTRACT.end_date`; vencimiento únicamente desde `active` y conservación terminal de `cancelled`; corrección de la sección 7.5; aclaración de la relación opcional entre cuenta administrativa/técnica y `PERSON`; delimitación del alcance multisede y de la posible evaluación futura de multi-tenant; incorporación de la regla de no solapamiento de contrataciones de una misma persona; formalización transaccional sin persistencia de borradores; confirmación del perfil `EMPLOYEE` para personal con acceso, con recepción como primer caso; precisión visual y textual de la restricción de no solapamiento entre contrataciones. |
+| 0.6 | 14/12/2026 | Revisión del control de acceso manual: `ACCESS_CONTROL.member_id` obligatorio y relacionado directamente con `MEMBER`; identificación mediante `DNI/NIE → PERSON → MEMBER`; atribución de `registered_by_id` a la cuenta autenticada del empleado; conservación de intentos identificados permitidos y denegados conforme a CT-06. Versión adoptada como referencia estructural vigente mediante DEC-013. |
 
 

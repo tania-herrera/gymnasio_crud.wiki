@@ -1,8 +1,8 @@
 # Contratos de datos y API
 
-> **Versión:** 1.1  
+> **Versión:** 1.2  
 > **Fecha:** 14/12/2026  
-> **Estado:** Propuesta de trabajo actualizada conforme al ER v0.5; abierta a revisión del equipo.
+> **Estado:** Versión de trabajo alineada con el modelo de datos [Diagrama ER](Diagrama‐ER).
 
 ## 1. Propósito y alcance
 
@@ -10,13 +10,13 @@ Este documento define los contratos de datos y el comportamiento esperado de las
 
 Su finalidad es que las historias relacionadas puedan desarrollarse de forma coordinada, utilizando las mismas entidades, identificadores, relaciones, validaciones y reglas de comportamiento.
 
-La estructura de datos descrita aquí se alinea con la propuesta de revisión **Diagrama ER v0.5** incluida en este PR. La referencia estructural acordada continúa siendo el ER v0.4, conforme a DEC-013, hasta que la revisión v0.5 sea validada e integrada. El alcance funcional de la primera entrega se rige por DEC-012. Las reglas de negocio se contrastan con el Contexto de negocio y reglas funcionales.
+La estructura de datos descrita aquí se alinea con **[Diagrama ER](Diagrama‐ER)**, que sustituye como referencia estructural a ER v0.5, previamente publicada en el repositorio principal. DEC-013 identifica [Diagrama ER](Diagrama‐ER) como modelo de referencia vigente. El alcance funcional de la primera entrega se rige por DEC-012. Las reglas de negocio se contrastan con el Contexto de negocio y reglas funcionales.
 
 Este documento no sustituye esas fuentes ni define la arquitectura interna de Django. La organización de aplicaciones, servicios, transacciones y mecanismos técnicos corresponde a Diseño técnico.
 
 ### 1.1. Criterios generales
 
-- Los nombres técnicos de entidades y atributos deben coincidir con la propuesta de revisión ER v0.5 incluida en este PR, sin presentar esa versión como referencia ya aprobada.
+- Los nombres técnicos de entidades y atributos deben coincidir con [Diagrama ER](Diagrama‐ER), que constituye la referencia estructural vigente.
 - Las relaciones entre entidades utilizarán identificadores internos, no datos personales o nombres comerciales.
 - No se duplicarán atributos que ya estén representados mediante relaciones o historiales.
 - Las reglas de negocio deben conservarse sin introducir campos que no existan en el modelo de referencia.
@@ -52,7 +52,7 @@ La API debe evitar que repetir una misma solicitud produzca efectos duplicados o
 
 Definir la relación entre la sede de referencia del socio y el perfil de socio, separando los datos personales de la persona y su cuenta de autenticación.
 
-En el ER v0.5, los conceptos se representan mediante `VENUE`, `PERSON`, `MEMBER` y `DJANGO_USER`. No deben mantenerse las entidades paralelas `Sede` y `Socio` con los campos personales que ya están centralizados en `PERSON`.
+En el [Diagrama ER](Diagrama‐ER), los conceptos se representan mediante `VENUE`, `PERSON`, `MEMBER` y `DJANGO_USER`. No deben mantenerse las entidades paralelas `Sede` y `Socio` con los campos personales que ya están centralizados en `PERSON`.
 
 ### 2.3. Entidades y atributos
 
@@ -200,7 +200,7 @@ La duración y el precio del plan constituyen las condiciones de referencia de l
 
 ### 3.6. Alcance de las modalidades de pago
 
-El ER v0.5 no incluye un atributo de frecuencia de pago en `INSTALMENT_PLAN` ni en `CONTRACT`. Además, establece como máximo un pago por contratación mediante la unicidad de `PAYMENT.contract_id`.
+El [Diagrama ER](Diagrama‐ER) mantiene la ausencia de un atributo de frecuencia de pago en `INSTALMENT_PLAN` ni en `CONTRACT`. Además, establece como máximo un pago por contratación mediante la unicidad de `PAYMENT.contract_id`.
 
 Por tanto, para la primera entrega:
 
@@ -264,7 +264,7 @@ Una contratación representa la asignación de un plan a un socio y registra la 
 | `start_date` | DATETIME | | Sí | Fecha y hora de inicio de la vigencia. |
 | `end_date` | DATETIME | | Sí | Fecha y hora de finalización de la vigencia. |
 
-El ER v0.5 no incluye `fecha_contratacion`, `nombre_plan_contratado`, `duracion_meses_contratada`, `precio_contratado`, `frecuencia_pago_contratada` ni un campo `status` en `CONTRACT`. No deben añadirse al contrato como atributos de esta entidad. La fecha de formalización se obtiene de `PAYMENT.payment_date` una vez confirmado el pago.
+El [Diagrama ER](Diagrama‐ER) mantiene la ausencia de `fecha_contratacion`, `nombre_plan_contratado`, `duracion_meses_contratada`, `precio_contratado`, `frecuencia_pago_contratada` ni un campo `status` en `CONTRACT`. No deben añadirse al contrato como atributos de esta entidad. La fecha de formalización se obtiene de `PAYMENT.payment_date` una vez confirmado el pago.
 
 ### 4.4. Relaciones y cardinalidades
 
@@ -395,7 +395,7 @@ Reglas:
 
 Definir el registro de un pago y su relación con una contratación.
 
-Para la primera entrega, el ER v0.5 establece que cada contratación puede tener como máximo un pago. El pago liquida el precio total del plan asociado a esa contratación.
+Para la primera entrega, el [Diagrama ER](Diagrama‐ER) establece que cada contratación puede tener como máximo un pago. El pago liquida el precio total del plan asociado a esa contratación.
 
 ### 5.3. Entidad `PAYMENT`
 
@@ -433,7 +433,7 @@ La relación se establece mediante `PAYMENT.contract_id`. El socio se obtiene me
 
 ### 5.6. Reglas que no forman parte del contrato actual
 
-La versión anterior contemplaba pagos mensuales, periodos económicos, fechas de vencimiento entre los días 1 y 5, suspensión a partir del día 6 y prorrateo del primer periodo. Estas reglas requieren múltiples obligaciones o pagos por contratación y no son compatibles con la cardinalidad 0..1 de `PAYMENT` definida en el ER v0.5.
+La propuesta anterior contemplaba pagos mensuales, periodos económicos, fechas de vencimiento entre los días 1 y 5, suspensión a partir del día 6 y prorrateo del primer periodo. Estas reglas requieren múltiples obligaciones o pagos por contratación y no son compatibles con la cardinalidad 0..1 de `PAYMENT` definida en ER v0.5 e incorporada en [Diagrama ER](Diagrama‐ER).
 
 Por tanto, no se aplicarán en la primera entrega:
 
@@ -477,7 +477,7 @@ Si el equipo decide incorporar pagos periódicos, deberá revisar primero el mod
 
 Definir cómo se cancela una contratación y cómo se conserva la información de esa transición.
 
-La cancelación se registra en el historial de estados de la contratación. El ER v0.5 no contempla campos independientes de fecha, motivo o detalle de cancelación dentro de `CONTRACT`.
+La cancelación se registra en el historial de estados de la contratación. El [Diagrama ER](Diagrama‐ER) no contempla campos independientes de fecha, motivo o detalle de cancelación dentro de `CONTRACT`.
 
 ### 6.3. Registro de la cancelación
 
@@ -544,19 +544,121 @@ El ER no define un esquema CSV específico. Los campos, filtros y formato de exp
 - Repetir la misma solicitud y comprobar que no se crea una segunda transición.
 - Comprobar que una falla no deja una cancelación parcial.
 
-## 7. Coherencia transversal de los contratos
+## 7. Contrato CT-06 · Control de acceso manual
+
+### 7.1. Historias relacionadas
+
+- **US-12:** comprobar la elegibilidad de acceso antes de registrar una entrada.
+- **US-14:** identificar al socio por DNI/NIE y registrar manualmente el intento desde recepción.
+- **US-16:** consultar el historial de accesos del socio.
+
+### 7.2. Propósito y alcance
+
+Definir la información y las reglas necesarias para identificar a un socio, comprobar si puede acceder y conservar el registro del intento en una sede. La primera entrega contempla el registro manual desde recepción; no incluye tarjetas, pulseras ni lectores físicos.
+
+Este contrato se prepara como propuesta de trabajo para revisión del equipo. La relación directa `MEMBER`–`ACCESS_CONTROL` utiliza `member_id` obligatorio; los intentos sin un perfil `MEMBER` identificado no se persisten en `ACCESS_CONTROL`.
+
+### 7.3. Identificación del socio
+
+El socio proporciona en recepción el DNI/NIE con el que solicita acceder. El empleado que atiende la solicitud introduce ese documento en la operación de consulta o registro.
+
+El servidor utiliza el DNI/NIE para localizar el perfil correspondiente:
+
+1. Normaliza el DNI/NIE (elimina espacios exteriores y unifica mayúsculas).
+2. Localiza a la persona en `PERSON` mediante `PERSON.dni_nie`.
+3. Obtiene el perfil de socio asociado mediante `MEMBER.person_id`.
+4. Utiliza el identificador de ese perfil como `ACCESS_CONTROL.member_id`.
+
+El registro de acceso queda relacionado directamente con `MEMBER` mediante `member_id`; no se crea una relación directa entre `ACCESS_CONTROL` y `PERSON`. La consulta de `PERSON` es únicamente el paso necesario para encontrar el perfil `MEMBER` a partir del DNI/NIE, ya que el documento identificativo se almacena en `PERSON`. La aplicación que consume la API no proporciona ni decide el `member_id`: el servidor lo obtiene del perfil localizado.
+
+### 7.4. Identificación y autorización del empleado
+
+- El empleado debe iniciar sesión en el sistema antes de realizar la consulta o registrar el acceso.
+- El servidor identifica al empleado a partir de la cuenta autenticada y utiliza automáticamente su identificador como `registered_by_id`.
+- La cuenta autenticada debe corresponder a una persona con perfil `EMPLOYEE` activo y permisos para registrar accesos.
+- La autenticación de Django identifica qué empleado está utilizando el sistema; el perfil `EMPLOYEE` y sus permisos determinan si puede realizar esta operación.
+- Si no existe una autenticación válida, la operación no se ejecuta. Si la cuenta autenticada no tiene el perfil o los permisos necesarios, se deniega la operación.
+
+### 7.5. Comprobación de elegibilidad
+
+La comprobación considera, como mínimo:
+
+- El perfil `MEMBER` debe estar activo.
+- La persona asociada (`PERSON`) debe estar activa.
+- La sede (`VENUE`) debe estar activa.
+- El socio debe tener una contratación cuyo estado vigente sea `active` y cuyo periodo incluya el momento del intento: `start_date <= access_date < end_date`.
+- Las contrataciones pendientes, vencidas o canceladas no habilitan el acceso.
+
+La respuesta debe distinguir entre acceso permitido y denegado. Los motivos concretos que se devolverán al cliente deberán alinearse con los códigos HTTP y los mensajes de error generales de la API; no se deben exponer datos personales innecesarios.
+
+### 7.6. Entidad `ACCESS_CONTROL`
+
+| Campo | Tipo lógico | Clave | Obligatorio |
+|---|---|---|---|
+| `id` | BIGINT | PK | Sí |
+| `member_id` | BIGINT | FK a `MEMBER` | Sí (`NOT NULL`) |
+| `registered_by_id` | INT | FK a `DJANGO_USER` | Sí |
+| `venue_id` | BIGINT | FK a `VENUE` | Sí |
+| `access_method` | ENUM (`manual`) | | Sí |
+| `access_date` | DATETIME | | Sí |
+| `result` | ENUM (`allowed`, `denied`) | | Sí |
+
+`member_id` identifica al perfil del socio. `registered_by_id` identifica la cuenta Django del empleado que realiza la operación; son referencias con responsabilidades distintas. No se almacena una FK directa a `PERSON`.
+
+### 7.7. Identificación y persistencia de intentos
+
+`ACCESS_CONTROL.member_id` es obligatorio (`NOT NULL`) y referencia a un perfil `MEMBER` identificado mediante el flujo `DNI/NIE → PERSON → MEMBER`.
+
+- Si el DNI/NIE no existe en `PERSON`, no se crea un registro en `ACCESS_CONTROL`.
+- Si existe `PERSON` pero no tiene perfil `MEMBER`, no se crea un registro en `ACCESS_CONTROL`.
+- Si existe un perfil `MEMBER`, se comprueban las condiciones de elegibilidad y se determina el resultado.
+- La entidad conserva el intento asociado a ese `member_id`; el resultado se representa mediante `allowed` o `denied`.
+
+Los intentos de socios identificados se conservan tanto si el acceso es permitido como si es denegado. No se registran en esta entidad DNI/NIE desconocidos ni intentos de personas que no tengan perfil de socio.
+
+### 7.8. Operaciones e historial
+
+- **US-12:** comprobar la elegibilidad del `MEMBER` identificado y devolver el resultado sin crear por sí sola un registro de entrada.
+- **US-14:** el socio proporciona su DNI/NIE en recepción; el empleado autenticado lo utiliza para localizar el perfil `MEMBER`, comprobar la elegibilidad y registrar el intento manual. Se conserva el intento de los socios identificados tanto si el acceso es permitido como si es denegado.
+- **US-16:** consultar los registros asociados directamente a `member_id`, con filtros por intervalo de fechas y sede y paginación de 10 registros por página por defecto. La exportación CSV se coordina con la Issue global #38.
+
+La consulta del historial no debe depender de `DJANGO_USER` para identificar al socio; `registered_by_id` se conserva exclusivamente como trazabilidad del empleado que realizó el registro.
+
+### 7.9. Comportamiento de API e idempotencia
+
+La ruta de registro y los esquemas JSON finales son propuestas que deben alinearse con la implementación de US-14 y el diseño técnico. La petición no debe aceptar `member_id`, `registered_by_id`, `access_method`, `access_date` ni `result` como valores controlados libremente por el cliente; el servidor resuelve esos datos. `member_id` se obtiene de la identificación y es obligatorio en todo registro persistido.
+
+Los reintentos técnicos de una misma petición no deben crear registros duplicados. Se aplicará la política general de idempotencia del apartado 1.2 cuando corresponda, sin confundir un reintento de la misma solicitud con un nuevo intento de acceso realizado en otro momento.
+
+### 7.10. Pruebas de aceptación del contrato
+
+- Identificar un socio por DNI/NIE normalizado siguiendo `PERSON → MEMBER`.
+- Rechazar DNI/NIE inexistente o persona sin perfil `MEMBER`, sin crear ningún registro de `ACCESS_CONTROL`.
+- Comprobar que todo registro persistido tiene `member_id` no nulo y una FK válida a `MEMBER`.
+- Rechazar un perfil `MEMBER`, una persona o una sede inactivos.
+- Permitir el acceso solo cuando exista una contratación activa y vigente.
+- Denegar contrataciones pendientes, vencidas o canceladas.
+- Rechazar peticiones sin autenticación o con una cuenta sin perfil/permisos `EMPLOYEE`.
+- Comprobar que `registered_by_id` corresponde al empleado autenticado que realizó la consulta o el registro.
+- Comprobar que `member_id` y `venue_id` se relacionan con registros existentes.
+- Verificar que los intentos de socios identificados se conservan con el resultado `allowed` o `denied`, y que no se crean registros cuando el DNI/NIE no permite localizar un perfil `MEMBER`.
+- Consultar el historial por socio, fechas y sede, con paginación y exportación CSV conforme al alcance validado.
+- Repetir una misma solicitud con la misma clave de idempotencia y comprobar que no se genera un segundo registro.
+
+## 8. Coherencia transversal de los contratos
 
 | Contrato | Entidades principales | Referencia estructural |
 |---|---|---|
-| CT-01 | `VENUE`, `PERSON`, `MEMBER`, `DJANGO_USER` | ER v0.5, secciones de autenticación, persona, socio y sede. |
-| CT-02 | `INSTALMENT_PLAN` | ER v0.5, entidad `INSTALMENT_PLAN`. |
-| CT-03 | `CONTRACT`, `CONTRACT_STATUS_HISTORY` | ER v0.5, entidades de contratación e historial de estados. |
-| CT-04 | `PAYMENT` | ER v0.5, entidad `PAYMENT` y unicidad de `contract_id`. |
-| CT-05 | `CONTRACT_STATUS_HISTORY` | ER v0.5, campo `observation` obligatorio para `cancelled`. |
+| CT-01 | `VENUE`, `PERSON`, `MEMBER`, `DJANGO_USER` | [Diagrama ER](Diagrama‐ER), secciones de autenticación, persona, socio y sede. |
+| CT-02 | `INSTALMENT_PLAN` | [Diagrama ER](Diagrama‐ER), entidad `INSTALMENT_PLAN`. |
+| CT-03 | `CONTRACT`, `CONTRACT_STATUS_HISTORY` | [Diagrama ER](Diagrama‐ER), entidades de contratación e historial de estados. |
+| CT-04 | `PAYMENT` | [Diagrama ER](Diagrama‐ER), entidad `PAYMENT` y unicidad de `contract_id`. |
+| CT-05 | `CONTRACT_STATUS_HISTORY` | [Diagrama ER](Diagrama‐ER), campo `observation` obligatorio para `cancelled`. |
+| CT-06 | `ACCESS_CONTROL`, `MEMBER`, `PERSON`, `DJANGO_USER`, `VENUE`, `CONTRACT`, `CONTRACT_STATUS_HISTORY` | [Diagrama ER](Diagrama‐ER), relación directa obligatoria `ACCESS_CONTROL.member_id → MEMBER.id`; `registered_by_id → DJANGO_USER.id`. |
 
 Criterios comunes:
 
-- El ER v0.5 es la referencia estructural para nombres, atributos, relaciones y cardinalidades.
+- [Diagrama ER](Diagrama‐ER) es la referencia estructural vigente para nombres, atributos, relaciones y cardinalidades.
 - DEC-012 delimita el alcance de la primera entrega; DEC-013 identifica el modelo de referencia.
 - Los estados técnicos se escriben con los valores definidos en `CONTRACT_STATUS_HISTORY.status` en el ER: `pending_payment`, `pending_start`, `active`, `expired` y `cancelled`.
 - Los nombres explicativos en español pueden utilizarse en la prosa, pero no deben sustituir los identificadores técnicos.
@@ -565,35 +667,35 @@ Criterios comunes:
 - No se incorporarán requisitos multi-tenant. El escenario vigente es una empresa con una sede operativa inicial y posibilidad futura de ampliación multisede.
 - Los contratos no deben incorporar como atributos campos que no existan en el ER sin una decisión que actualice primero el modelo.
 
-## 8. Aspectos que requieren seguimiento o definición técnica
+## 9. Aspectos que requieren seguimiento o definición técnica
 
 Los siguientes puntos se mantienen abiertos; no deben confundirse con reglas funcionales que ya están acordadas:
 
 1. **Mecanismo técnico de idempotencia:** la API debe evitar efectos duplicados ante reintentos. Sigue pendiente elegir e implementar el mecanismo para identificar solicitudes repetidas, conservar el resultado original y responder con conflicto cuando se reutilice una clave con contenido diferente. Esta definición corresponde a Diseño técnico y no requiere añadir ahora un atributo al ER.
 2. **Cuentas y permisos de Django:** la relación funcional está definida: cada `PERSON` tiene una cuenta única de Django; una persona puede tener perfil `MEMBER`, `EMPLOYEE` o ambos; las cuentas administrativas o técnicas pueden existir sin `PERSON`. El perfil `EMPLOYEE` se contempla para el personal que opera el sistema, con recepción como primer caso. Queda pendiente concretar técnicamente el alta de cuentas, la vinculación transaccional con `PERSON` y los grupos/permisos de Django. No es una decisión pendiente sobre la existencia del perfil ni bloquea la creación de los modelos de dominio.
-3. **Control de acceso / CT-06:** completar el contrato de acceso manual a partir de US-12 y US-14. Deben contrastarse las condiciones de autorización, el uso de `ACCESS_CONTROL.result` y si se persisten o no los intentos denegados. No se anticipan esas decisiones en esta versión.
+3. **Control de acceso / CT-06:** se incorpora una propuesta de contrato para US-12, US-14 y US-16. `member_id` se define como obligatorio; los intentos sin perfil `MEMBER` identificado no se persisten en `ACCESS_CONTROL`. La persistencia de denegaciones de socios identificados se define mediante `result=denied`. La validación del equipo podrá motivar ajustes posteriores.
 4. **Esquemas finales de petición y respuesta:** la matriz de la sección 9 contiene una propuesta inicial de rutas, métodos y datos principales por historia. La revisión de los esquemas JSON completos, permisos concretos y ejemplos de respuesta deberá realizarse junto con Diseño técnico y CT-06, sin convertir las rutas propuestas en acuerdos aprobados por anticipado.
 5. **Contexto de negocio:** su actualización se mantiene pendiente y fuera de esta ronda. No se modifica en este PR; deberá revisarse en su documento responsable cuando se retome la actualización funcional.
 6. **Informes CSV de negocio:** la Issue #38 de `gymnasio_crud` incluye exportación de contrataciones activas, cancelaciones, historial de accesos/asistencia y pagos, además de importación CSV. CT-05, sección 6.7, describe la información mínima del informe de cancelaciones; esto no demuestra que los cuatro informes estén implementados ni probados. Su validación corresponde a la Issue #38 y al QA integrado.
 
 La regla de no solapamiento de contrataciones, la relación `PERSON`–`DJANGO_USER`, la existencia del perfil `EMPLOYEE` para recepción y el abandono sin persistencia de borradores se documentan como criterios funcionales acordados en CT-01 y CT-03; no permanecen como decisiones pendientes.
 
-## 9. Propuesta inicial de interfaz de API
+## 10. Propuesta inicial de interfaz de API
 
 Esta sección propone rutas y métodos para que las historias puedan desarrollarse con una interfaz coherente. **Las rutas y los ejemplos son una propuesta de trabajo para revisión; no constituyen una aprobación de endpoints ni sustituyen la definición técnica final.** Se omite el prefijo común de la API (por ejemplo, `/api/v1`) porque debe mantenerse conforme a la configuración del proyecto.
 
-### 9.1. Criterios generales
+### 10.1. Criterios generales
 
 - Las rutas utilizan nombres de recursos en plural y los identificadores internos del ER.
 - Las consultas se realizan con `GET`; las altas con `POST`; las modificaciones parciales con `PATCH`.
 - No se propone borrado físico de entidades que deban conservar historial.
 - Las operaciones protegidas requieren autenticación. La matriz exacta de grupos y permisos se concretará en Diseño técnico.
-- `PERSON.user_id`, `ACCESS_CONTROL.user_id` y `ACCESS_CONTROL.registered_by_id` son relaciones controladas por el servidor: no se aceptarán como identificadores de usuario elegidos libremente por el cliente.
+- `PERSON.user_id` y `ACCESS_CONTROL.registered_by_id` son relaciones controladas por el servidor: no se aceptarán como identificadores de usuario elegidos libremente por el cliente. `ACCESS_CONTROL.member_id` también se resuelve en el servidor a partir del DNI/NIE y no se recibe del cliente.
 - El alta de una persona y su cuenta de Django debe seguir el flujo controlado que se defina técnicamente. La petición pública no debe poder vincular una persona a una cuenta arbitraria.
 - La formalización de una contratación y el registro de su pago se coordinan en una única operación transaccional. No se propone un endpoint público independiente para crear el pago de una contratación ya formalizada.
 - Los listados deberán admitir filtros y paginación conforme al alcance del proyecto.
 
-### 9.2. Matriz inicial de endpoints por historia
+### 10.2. Matriz inicial de endpoints por historia
 
 | Historia | Operación | Método y ruta propuestos | Datos principales / comportamiento |
 |---|---|---|---|
@@ -615,15 +717,15 @@ Esta sección propone rutas y métodos para que las historias puedan desarrollar
 | US-08 | Registrar pago de formalización | Operación interna coordinada por `POST /contracts` | Valida el importe total del plan, registra un único `PAYMENT` y devuelve el resultado a US-07. No se expone un segundo alta independiente que pueda dejar pago y contratación inconsistentes. |
 | US-09 | Consultar contrataciones del socio | `GET /members/{member_id}/contracts` | Devuelve plan, fechas de vigencia y estado actual de cada contratación. |
 | US-10 | Consultar pagos del socio | `GET /members/{member_id}/payments` | Devuelve `payment_id`, `contract_id`, `amount` y `payment_date`. |
-| US-12 | Comprobar elegibilidad de acceso | `GET /members/{member_id}/access-eligibility` | Comprueba estado `active` y vigencia `start_date <= access_date < end_date`. La respuesta y los motivos concretos se completarán con CT-06. |
-| US-14 | Registrar acceso manual | `POST /access-records` | Recibe `dni_nie` y `venue_id`. El servidor obtiene `user_id` del socio y `registered_by_id` de la cuenta autenticada del empleado; fija `access_method=manual` y `access_date`. La persistencia de intentos denegados se resolverá en CT-06. |
-| US-16 | Consultar historial de accesos | `GET /members/{member_id}/access-records` | Devuelve registros asociados al socio, con filtros de fecha y sede y paginación. |
+| US-12 | Comprobar elegibilidad de acceso | `GET /members/{member_id}/access-eligibility` | Comprueba el estado del perfil y de la sede, además de la contratación activa y vigente, conforme a CT-06. |
+| US-14 | Registrar acceso manual | `POST /entries/` (ruta utilizada en la PR #44; propuesta pendiente de revisión) | Recibe `dni_nie` y `venue_id`. El servidor resuelve `PERSON → MEMBER`, obtiene `registered_by_id` de la cuenta autenticada del empleado y fija método, fecha y resultado. Todo registro persistido lleva `member_id` obligatorio; los intentos sin socio identificado no se registran. |
+| US-16 | Consultar historial de accesos | `GET /members/{member_id}/entries/` (propuesta) | Consulta registros asociados directamente a `member_id`, con filtros de fecha y sede y paginación. |
 | US-21 | Cancelar contratación | `POST /contracts/{contract_id}/cancellations` | Recibe `observation`; solo permite estados `pending_start` o `active`, conforme a CT-05. |
 | US-22 | Dar de baja a socio | `PATCH /members/{member_id}` | Actualiza el estado del perfil `MEMBER` sin borrar `PERSON` ni el historial. El efecto sobre contrataciones vigentes debe respetar la regla funcional que valide el equipo. |
 
 Las historias de tarjetas/pulseras, entrenadores, clases, reservas y ampliación multisede no se incorporan a esta matriz como endpoints de primera entrega; se mantienen según el alcance y las prioridades documentadas.
 
-### 9.3. Esquemas de petición y respuesta: ejemplos de trabajo
+### 10.3. Esquemas de petición y respuesta: ejemplos de trabajo
 
 Los siguientes ejemplos muestran los campos principales de las operaciones. Son orientativos y deben revisarse con los modelos y la implementación antes de considerarse contratos JSON definitivos.
 
@@ -662,7 +764,7 @@ La respuesta propuesta devolverá `member_id`, los datos de la persona y la sede
 
 El servidor obtiene el precio del plan, valida que `payment.amount` coincida con el importe total y registra `PAYMENT.payment_date` al confirmar la operación. El pago único se guarda dentro de la misma transacción que la contratación y el historial de estados. La respuesta propuesta devolverá los datos de `CONTRACT`, el pago generado y el estado actual derivado del historial. Si no se confirma el pago, la operación no deja registros persistentes.
 
-**Registro de acceso manual — `POST /access-records`**
+**Registro de acceso manual — `POST /entries/` (ruta usada en la PR #44; propuesta sujeta a revisión)**
 
 ```json
 {
@@ -671,9 +773,9 @@ El servidor obtiene el precio del plan, valida que `payment.amount` coincida con
 }
 ```
 
-El servidor identifica al socio, obtiene la cuenta del empleado desde la autenticación y comprueba la elegibilidad. Los campos `user_id`, `registered_by_id`, `access_method` y `access_date` no se aceptan como valores arbitrarios del cliente. El tratamiento de intentos denegados queda pendiente de CT-06.
+El servidor identifica al socio siguiendo `DNI/NIE → PERSON → MEMBER`, obtiene la cuenta del empleado desde la autenticación y comprueba la elegibilidad. El cliente no envía `member_id` ni `registered_by_id`; el método, la fecha y el resultado los determina el servidor. Todo registro persistido tiene `member_id` obligatorio; los intentos de DNI/NIE sin socio identificado no se registran. Las denegaciones de socios identificados se conservan con `result=denied`.
 
-### 9.4. Códigos HTTP propuestos
+### 10.4. Códigos HTTP propuestos
 
 | Código | Uso propuesto |
 |---|---|
@@ -688,9 +790,9 @@ El servidor identifica al socio, obtiene la cuenta del empleado desde la autenti
 
 Los códigos y sus esquemas de error se deben confirmar con la configuración de Django Ninja y las convenciones del proyecto. La idempotencia funcional está definida en el apartado 1.2; el mecanismo técnico sigue pendiente de Diseño técnico.
 
-## 10. Documentos relacionados
+## 11. Documentos relacionados
 
-- [Diagrama ER](Diagrama-ER)
+- [Diagrama ER](Diagrama‐ER)
 - [Contexto de negocio y reglas funcionales](Contexto-de-negocio-y-reglas-funcionales)
 - [Propuesta funcional](Propuesta-funcional)
 - [Registro de decisiones del proyecto](Registro-de-decisiones-del-proyecto)
@@ -698,10 +800,11 @@ Los códigos y sus esquemas de error se deben confirmar con la configuración de
 
 ---
 
-## 11. Historial de cambios
+## 12. Historial de cambios
 
 | Versión | Fecha | Cambios |
 |---|---|---|
 | 1.0 | 09/12/2026 | Creación de la página **Contratos de datos y API**. Incorporación de las primeras propuestas de contratos CT-01 a CT-05. |
 | 1.1 | 14/12/2026 | Revisión y alineación de CT-01 a CT-05 con la propuesta ER v0.5: separación entre persona, perfil y autenticación; plan sin frecuencia de cobro; contratación con historial de estados; pago único; cancelación mediante historial; criterios transversales de idempotencia; formalización coordinada por US-07 y registro del pago por US-08; no solapamiento de contrataciones de una misma persona; abandono sin persistencia de borradores; perfil EMPLOYEE para recepción; matriz inicial de endpoints, ejemplos de petición y códigos HTTP. Se mantiene la versión 1.1 durante la revisión; el incremento de versión se realizará cuando el cambio esté listo para integrarse. |
+| 1.2 | 14/12/2026 | Incorporación de CT-06 para el control de acceso manual; identificación del socio mediante `DNI/NIE → PERSON → MEMBER`; relación obligatoria `ACCESS_CONTROL.member_id → MEMBER.id`; asignación de `registered_by_id` desde la cuenta autenticada del empleado; comprobación de elegibilidad y persistencia de intentos identificados con resultado `allowed` o `denied`. Alineación estructural con [Diagrama ER](Diagrama‐ER). |
 
