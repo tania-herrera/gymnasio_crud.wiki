@@ -22,6 +22,20 @@ Los pasos de la demo
 
 1.  Crear la cuenta. ``POST /api/auth/register`` con los datos de Marta. Sale ``200`` y un token. “Primero, Marta crea su cuenta con sus datos.”
 
+```
+{
+  "username": "marta_demo",
+  "email": "marta@example.com",
+  "password": "Demo1234!",
+  "person": {
+    "dni_nie": "11111111H",
+    "first_name": "Marta",
+    "last_name": "Demo",
+    "date_of_birth": "1998-03-15"
+  }
+}
+```
+
 2.  Identificarse. Pega el token en Authorize. “Sin este pase no se puede ver ni tocar a los socios.”
 
 3.  Hacerla socia. ``POST /api/members/`` con el DNI y la sede. Sale 201. “Como ya tiene cuenta, basta con el DNI y la sede.”
@@ -38,20 +52,6 @@ Los pasos de la demo
 
 En el paso 7, la lista muestra números y no el nombre. Si te preguntan: “Son los identificadores; la ficha completa está en la consulta anterior.”
 Datos del paso 1:
-
-```
-{
-  "username": "marta_demo",
-  "email": "marta@example.com",
-  "password": "Demo1234!",
-  "person": {
-    "dni_nie": "11111111H",
-    "first_name": "Marta",
-    "last_name": "Demo",
-    "date_of_birth": "1998-03-15"
-  }
-}
-```
 
 Datos de los pasos 3 y 4:
 ```
