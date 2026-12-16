@@ -11,8 +11,9 @@ DB_HOST= uv run python manage.py shell -c "from api.models import Company, Venue
 Debe salir company_id = 1 | venue_id = 1. Si venue_id es otro número, usa ese en los pasos 3 y 4. Puedes repetir la orden: no crea otra sede.
 
 3.  Enciende la API en esa misma terminal:
+```
 DB_HOST= uv run python manage.py runserver
-
+```
 4.  Deja la terminal abierta y entra en http://127.0.0.1:8000/api/docs
 
 Para probar: 
