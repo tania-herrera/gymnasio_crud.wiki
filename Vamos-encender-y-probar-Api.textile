@@ -1,8 +1,12 @@
 1.  Abre la terminal en la carpeta gymnasio_crud y entra en gym:
+```
 cd gym
+```
 
 2.  Crea la sede, o comprueba que ya existe:
+```
 DB_HOST= uv run python manage.py shell -c "from api.models import Company, Venue; c, _ = Company.objects.get_or_create(tax_id='A12345674', defaults={'name': 'Gym Demo', 'province': '28'}); v, _ = Venue.objects.get_or_create(company_id=c, defaults={'name': 'Sede Centro', 'province': '28'}); print('company_id =', c.pk, '| venue_id =', v.pk)"
+```
 
 Debe salir company_id = 1 | venue_id = 1. Si venue_id es otro número, usa ese en los pasos 3 y 4. Puedes repetir la orden: no crea otra sede.
 
