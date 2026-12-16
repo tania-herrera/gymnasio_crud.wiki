@@ -1,3 +1,5 @@
+# Arraque 
+
 1.  Abre la terminal en la carpeta del proyecto y entra en ``gym``:
 ```
 cd gym
@@ -16,9 +18,13 @@ DB_HOST= uv run python manage.py runserver
 ```
 4.  Deja la terminal abierta y entra en http://127.0.0.1:8000/api/docs
 
-Para probar: 
+# Para probar: 
+
 La sede se queda guardada en ese ordenador. Si la demo se hace en otro, hay que crearla también allí.
-Los pasos de la demo
+
+## Autenticación de usuario
+
+### Registrar usuario
 
 1.  Crear la cuenta. ``POST /api/auth/register`` con los datos de Marta. Sale ``200`` y un token. “Primero, Marta crea su cuenta con sus datos.”
 
@@ -36,7 +42,12 @@ Los pasos de la demo
 }
 ```
 
+### Inicio de sesion de usuario
+
 2.  Identificarse. Pega el token en Authorize. “Sin este pase no se puede ver ni tocar a los socios.”
+
+
+## Socios
 
 3.  Hacerla socia. ``POST /api/members/`` con el DNI y la sede. Sale 201. “Como ya tiene cuenta, basta con el DNI y la sede.”
 
