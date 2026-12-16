@@ -39,6 +39,7 @@ Los pasos de la demo
 En el paso 7, la lista muestra números y no el nombre. Si te preguntan: “Son los identificadores; la ficha completa está en la consulta anterior.”
 Datos del paso 1:
 
+```
 {
   "username": "marta_demo",
   "email": "marta@example.com",
@@ -50,12 +51,19 @@ Datos del paso 1:
     "date_of_birth": "1998-03-15"
   }
 }
+```
 
 Datos de los pasos 3 y 4:
+```
 {"dni_nie": "11111111H", "venue_id": 1}
+```
 
 Datos del paso 6:
+```
 {"phone": "600111222"}
+```
 
 Datos del paso 8:
+```
 {"dni_nie": "11111111H", "venue_id": 99}
+```
