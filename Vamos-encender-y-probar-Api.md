@@ -97,15 +97,15 @@ Una vez tengas el token:
    (pega el token completo que copiaste)
 3. Pulsa **Authorize** → **Close**
 
-A partir de aquí todas las peticiones incluirán el token automáticamente.
+A partir de aquí, todas las peticiones incluirán el token automáticamente.
 
 ---
 
-## 2. Empresa (`/api/company`)
+## 2. Compañía (`/api/company`)
 
-Solo puede existir **una única empresa** en el sistema.
+Solo puede existir **una única compañía** en el sistema.
 
-### 2.1 Crear la empresa
+### 2.1 Crear la compañía
 
 | Campo | Valor |
 |---|---|
@@ -130,13 +130,13 @@ Solo puede existir **una única empresa** en el sistema.
 }
 ```
 
-**Respuesta esperada (`201`):** los datos de la empresa creada con su `id`.
+**Respuesta esperada (`201`):** los datos de la compañía creada, incluyendo su `id`.
 
-> Si ya existe una empresa, el endpoint devuelve `400 Bad Request`.
+> Si ya existe una compañía, el endpoint devuelve `400 Bad Request`.
 
 ---
 
-### 2.2 Listar empresas
+### 2.2 Listar compañías
 
 `GET /api/company/` → **Try it out** → **Execute**
 
@@ -144,23 +144,55 @@ Devuelve la lista (normalmente un único elemento).
 
 ---
 
-### 2.3 Obtener una empresa por ID
+### 2.3 Obtener una compañía por ID
 
 `GET /api/company/{company_id}` → introduce `1` en el campo `company_id` → **Execute**
 
 ---
 
-### 2.4 Actualizar la empresa
+### 2.4 Actualizar la compañía
 
 `PUT /api/company/{company_id}` → introduce `1` y el cuerpo completo con los cambios deseados.
 
+```json
+{
+  "name": "Gimnasio Sol - Fuerza",
+  "tax_id": "B12345678",
+  "address": "Calle Mayor 10",
+  "city": "Madrid",
+  "province": "M",
+  "zip_code": "28001",
+  "phone": "+34910000001",
+  "email": "info@solyuerza.es",
+  "website": "https://solyuerza.es",
+  "currency": "EUR",
+  "status": true
+}
+```
+
 ---
 
-### 2.5 Desactivar la empresa (soft delete)
+### 2.5 Desactivar la Compañía (soft delete)
 
 `DELETE /api/company/{company_id}` → introduce `1` → **Execute**
 
-Pone `status = false`. La empresa no se elimina de la base de datos.
+Pone `status = false`. La compañía no se elimina de la base de datos.
+
+```json
+{
+  "name": "Gimnasio Sol - Fuerza",
+  "tax_id": "B12345678",
+  "address": "Calle Mayor 10",
+  "city": "Madrid",
+  "province": "M",
+  "zip_code": "28001",
+  "phone": "+34910000001",
+  "email": "info@solyuerza.es",
+  "website": "https://solyuerza.es",
+  "currency": "EUR",
+  "status": false
+}
+```
 
 **Respuesta esperada:** `204 No Content`
 
