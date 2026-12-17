@@ -191,7 +191,7 @@ erDiagram
 
 ---
 
-### 1.1. Modelo físico complementario · idempotencia de US-07 (propuesta)
+### 1.1. Modelo físico complementario · idempotencia de US-07 
 
 El diagrama funcional anterior se conserva íntegro. El siguiente fragmento representa únicamente la estructura auxiliar de persistencia propuesta para formalizar contrataciones; `DJANGO_USER` y `CONTRACT` son referencias a las entidades del modelo general, no entidades nuevas. `CONTRACT_IDEMPOTENCY` es técnica, no una entidad de negocio.
 
