@@ -5,9 +5,6 @@
 > **Estado de esta copia:** Ajuste aplicado en la documentación de trabajo conforme a DEC-016 para la relación `PERSON`–`DJANGO_USER`–`MEMBER`. La Wiki compartida conserva su contenido publicado hasta que se autorice y verifique la actualización.
 > **Versión base anterior:** 0.6 (cierre documental interno de la PR #36; no equivale a aprobación del equipo ni publicación).
 
-> **Nota de reconciliación · 16/12/2026:** [PR #50 de código](https://github.com/tania-herrera/gymnasio_crud/pull/50) fusionada en `develop`. El cambio estructural `PERSON.user_id` opcional y único está reflejado en esta versión candidata; no se deduce de ello que la vinculación de una persona preexistente mediante coincidencia de correo esté autorizada (OBS-01 pendiente en PR documental #36). No publicar esta copia sin revisión y autorización. Las definiciones de `INSTALMENT_PLAN`, `CONTRACT`, `CONTRACT_STATUS_HISTORY` y `PAYMENT` se preservan sin alteración en esta reconciliación.
-
-> **Propuesta adicional · US-07 (Issue #22), 16/12/2026:** se documenta una estructura técnica auxiliar creada localmente para idempotencia. No forma parte de `develop` ni modifica el modelo funcional aprobado. En el corte del 16/12 permanecía pendiente de revisión del equipo y validación técnica. **Actualización posterior del corte local · 17/12/2026:** opción 1B — Implementada y validada localmente, pendiente de revisión e integración. Pendiente de aprobación del equipo; no integrada en `develop`.
 
 ## Objetivo
 
