@@ -1,8 +1,13 @@
 # Modelo de datos
 
-> **Versión:** 0.6
-> **Fecha:** 14/12/2026
-> **Estado:** Versión 0.6 integrada en `main` de `gymnasio-wiki-sync` y adoptada como referencia estructural vigente mediante la actualización de DEC-013.
+> **Versión:** 0.7
+> **Fecha:** 17/12/2026
+> **Estado de esta copia:** Ajuste aplicado en la documentación de trabajo conforme a DEC-016 para la relación `PERSON`–`DJANGO_USER`–`MEMBER`. La Wiki compartida conserva su contenido publicado hasta que se autorice y verifique la actualización.
+> **Versión base anterior:** 0.6 (cierre documental interno de la PR #36; no equivale a aprobación del equipo ni publicación).
+
+> **Nota de reconciliación · 16/12/2026:** [PR #50 de código](https://github.com/tania-herrera/gymnasio_crud/pull/50) fusionada en `develop`. El cambio estructural `PERSON.user_id` opcional y único está reflejado en esta versión candidata; no se deduce de ello que la vinculación de una persona preexistente mediante coincidencia de correo esté autorizada (OBS-01 pendiente en PR documental #36). No publicar esta copia sin revisión y autorización. Las definiciones de `INSTALMENT_PLAN`, `CONTRACT`, `CONTRACT_STATUS_HISTORY` y `PAYMENT` se preservan sin alteración en esta reconciliación.
+
+> **Propuesta adicional · US-07 (Issue #22), 16/12/2026:** se documenta una estructura técnica auxiliar creada localmente para idempotencia. No forma parte de `develop` ni modifica el modelo funcional aprobado. En el corte del 16/12 permanecía pendiente de revisión del equipo y validación técnica. **Actualización posterior del corte local · 17/12/2026:** opción 1B — Implementada y validada localmente, pendiente de revisión e integración. Pendiente de aprobación del equipo; no integrada en `develop`.
 
 ## Objetivo
 
@@ -70,7 +75,7 @@ erDiagram
   }
   PERSON:::Person {
     bigint id PK "Unique Identifier"
-    int user_id FK, UK "Functional Django account (NOT NULL)"
+    int user_id FK, UK "Optional functional Django account"
     string dni_nie UK "DNI/NIE"
     string first_name "First name"
     string last_name "Last name"
@@ -159,7 +164,7 @@ erDiagram
   DJANGO_USER ||--o{ DJANGO_USER_GROUPS : "belongs to groups"
   DJANGO_GROUP ||--o{ DJANGO_USER_GROUPS : "contains users"
   COMPANY ||--o{ VENUE : "has"
-  DJANGO_USER o|--|| PERSON : "account (optional for admin/technical users)"
+  DJANGO_USER o|--o| PERSON : "optional account link"
   PERSON ||--o| MEMBER : "has profile (0..1)"
   PERSON ||--o| EMPLOYEE : "has profile (0..1)"
   VENUE ||--o{ MEMBER : "registers"
@@ -185,6 +190,32 @@ erDiagram
 **Regla de negocio — no solapamiento de contrataciones:** una misma persona no puede tener dos contrataciones formalizadas cuyos periodos de vigencia se solapen. La validación se realiza a través de su perfil `MEMBER`. Una contratación cancelada no bloquea una nueva.
 
 ---
+
+### 1.1. Modelo físico complementario · idempotencia de US-07 (propuesta)
+
+El diagrama funcional anterior se conserva íntegro. El siguiente fragmento representa únicamente la estructura auxiliar de persistencia propuesta para formalizar contrataciones; `DJANGO_USER` y `CONTRACT` son referencias a las entidades del modelo general, no entidades nuevas. `CONTRACT_IDEMPOTENCY` es técnica, no una entidad de negocio.
+
+```mermaid
+erDiagram
+    DJANGO_USER ||--o{ CONTRACT_IDEMPOTENCY : "registra"
+    CONTRACT |o--o| CONTRACT_IDEMPOTENCY : "resultado de formalizacion"
+    DJANGO_USER {
+        INT id PK
+    }
+    CONTRACT {
+        BIGINT id PK
+    }
+    CONTRACT_IDEMPOTENCY {
+        BIGINT id PK
+        INT registered_by_id FK "NOT NULL; tipo según DJANGO_USER.id"
+        VARCHAR idempotency_key_hash "64; SHA-256 hex; NOT NULL"
+        VARCHAR request_fingerprint "64; SHA-256 del contenido"
+        BIGINT contract_id FK, UK "nullable en reserva"
+        JSON response "nullable en reserva"
+    }
+```
+
+La clave compuesta única propuesta es `(registered_by_id, idempotency_key_hash)`. Véanse atributos, restricciones y estado de validación en §2.12.
 
 ## 2. Entidades y atributos
 
@@ -245,12 +276,12 @@ Representa cada sede o establecimiento perteneciente a una empresa. La primera e
 
 ### 2.4. Entidad `PERSON`
 
-Almacena los datos personales y de identificación de las personas que utilizan el sistema mediante una cuenta funcional. Cada registro de `PERSON` está vinculado obligatoriamente a una cuenta de autenticación de Django mediante `user_id`. Una cuenta de Django puede existir sin registro `PERSON` cuando se trate de una cuenta administrativa o técnica que no represente a una persona usuaria del gimnasio. Las cuentas funcionales con acceso a operaciones del sistema deben estar vinculadas a una persona, que podrá tener perfil de socio, de empleado o ambos.
+Almacena los datos personales y de identificación de las personas que pueden tener un perfil de socio, de empleado o ambos. La relación con una cuenta de autenticación de Django mediante `user_id` es opcional para `PERSON`: un empleado puede existir sin cuenta cuando no necesita operar la aplicación. Una persona que tenga un perfil `MEMBER` sí debe estar vinculada obligatoriamente a una cuenta Django. Una cuenta administrativa o técnica también puede existir sin registro `PERSON`.
 
 | Atributo | Tipo | Clave | Obligatorio | Descripción |
 |---|---|---|---|---|
 | `id` | BIGINT | PK | Sí | Identificador único de la persona. |
-| `user_id` | INT | FK, UK | Sí | Cuenta funcional de autenticación asociada en `DJANGO_USER`. La FK obligatoria y única garantiza que cada persona tenga exactamente una cuenta y que una cuenta no se vincule a varias personas. |
+| `user_id` | INT | FK, UK | No | Cuenta de autenticación asociada en `DJANGO_USER`, cuando la persona necesita operar la aplicación. La relación es única cuando existe; puede quedar vacía para personas sin acceso al sistema. Todo `PERSON` con perfil `MEMBER` debe tenerla informada. |
 | `dni_nie` | STRING | UK | Sí | Documento identificativo de la persona. |
 | `first_name` | STRING | | Sí | Nombre. |
 | `last_name` | STRING | | Sí | Apellidos. |
@@ -272,6 +303,17 @@ Representa el perfil de socio de una persona dentro del gimnasio.
 | `person_id` | BIGINT | FK, UK | Sí | Persona asociada al perfil de socio. |
 | `venue_id` | BIGINT | FK | Sí | Sede de referencia del socio. |
 | `status` | BOOL | | Sí | Estado del perfil de socio (Enabled/Disabled). |
+
+**Reglas de integridad propuestas para `PERSON` y `MEMBER`:**
+
+- `PERSON.user_id` es opcional y único. Cuando contiene un valor, referencia una cuenta existente de `DJANGO_USER` y una misma cuenta no puede vincularse a varias personas.
+- Cada `MEMBER` debe estar asociado a un único `PERSON` mediante `MEMBER.person_id`, que es obligatorio y único.
+- Todo `PERSON` que tenga un perfil `MEMBER` debe conservar `PERSON.user_id` informado. La condición se valida en la lógica de la aplicación al crear el perfil y al modificar la vinculación.
+- Una persona sin perfil `MEMBER` puede existir sin cuenta cuando no necesite operar la aplicación.
+- Una cuenta administrativa o técnica puede existir sin un registro `PERSON`.
+- No se incorpora `user_id` a `MEMBER`: la relación con la cuenta se mantiene exclusivamente a través de `PERSON.user_id`.
+
+**Protección de la cuenta:** la propuesta de implementación utiliza `on_delete=PROTECT` en `PERSON.user`, para impedir que se elimine una cuenta mientras esté vinculada a una persona. Esta protección se refiere a la eliminación de la cuenta Django; no sustituye la regla que obliga a conservarla cuando existe un perfil `MEMBER`.
 
 ### 2.6. Entidad `EMPLOYEE`
 
@@ -380,6 +422,25 @@ Valores permitidos:
 
 `member_id` identifica de forma obligatoria el perfil del socio, sin pasar por su cuenta de Django ni añadir una relación con `PERSON`. El perfil permite llegar a la persona y a su DNI/NIE. `registered_by_id` conserva una finalidad diferente: identifica la cuenta Django autenticada del empleado que realiza el registro. La aplicación debe comprobar que esa cuenta corresponde a un perfil `EMPLOYEE` activo. Los intentos con DNI/NIE sin persona o perfil `MEMBER` asociado no generan un registro en esta entidad.
 
+### 2.12. Estructura técnica auxiliar `CONTRACT_IDEMPOTENCY` (propuesta US-07)
+
+Modelo Django local: `ContractIdempotency`; tabla física: `contract_idempotency`. No modifica los atributos ni las relaciones funcionales de `CONTRACT`, `CONTRACT_STATUS_HISTORY` o `PAYMENT`.
+
+| Atributo | Tipo | Clave | Obligatorio | Descripción |
+|---|---|---|---|---|
+| `id` | BIGINT | PK | Sí | Identificador técnico. |
+| `registered_by_id` | INT (según PK de `DJANGO_USER`; confirmar migración local) | FK | Sí | Cuenta Django autenticada que realiza la solicitud; no se recibe como identidad elegida por el cliente. |
+| `idempotency_key_hash` | VARCHAR(64) | UK compuesta | Sí | Huella SHA-256 hexadecimal de la clave recibida, después de aplicar `strip()`; no se almacena la clave original en esta tabla. |
+| `request_fingerprint` | VARCHAR(64) | | Sí | Huella SHA-256 independiente del contenido funcional validado y normalizado de la solicitud; no identifica la clave de idempotencia. |
+| `contract_id` | BIGINT | FK, UK | Condicional | Contratación formalizada; temporalmente vacío durante la reserva. |
+| `response` | JSON | | Condicional | Respuesta original de la formalización; temporalmente vacía durante la reserva. |
+
+- `DJANGO_USER` 1:N `CONTRACT_IDEMPOTENCY`: cada registro técnico tiene exactamente un usuario; un usuario puede tener 0..N registros.
+- `CONTRACT` 0..1:0..1 `CONTRACT_IDEMPOTENCY`: la reserva transitoria puede no tener contrato y una contratación sin clave puede no tener registro técnico; un contrato informado es único.
+- Unicidad de `(registered_by_id, idempotency_key_hash)` y de `contract_id`. Ambas referencias se protegen mediante `on_delete=PROTECT`.
+- `contract_id` y `response` deben estar ambos vacíos o ambos informados. La restricción de fila no impide por sí sola confirmar una reserva vacía: el servicio debe garantizar que no queden reservas incompletas confirmadas.
+- La tabla y la migración `0004_contract_idempotency.py` se crearon localmente según reporte del 16/12/2026. La validación estructural de la versión anterior superó SQLite y MySQL (comunicado el 17/12/2026); se detectó una divergencia de colación al comparar claves de texto, por lo que se propone sustituir el atributo `idempotency_key` de la primera versión candidata por `idempotency_key_hash`. Los demás atributos, restricciones y relaciones funcionales no cambian. **Actualización del 17/12/2026:** opción 1B implementada y validada localmente según reporte de la titular; migraciones `0001–0004` aplicadas desde cero en SQLite y MySQL 8.4.13; seis escenarios de concurrencia real superados, sin reservas incompletas ni duplicación de contratos, pagos o eventos en los escenarios evaluados. Estado: **Implementada y validada localmente, pendiente de revisión e integración**. En curso la sincronización con `develop` y el contraste de historias dependientes; la aprobación del equipo e integración siguen pendientes. No se verificó aquí el esquema local ni se reejecutaron las pruebas. Cabecera y comportamiento externo: CT-03 en [Contratos de datos y API](Contratos-de-datos-y-API). Normalización y cálculo de la huella: propuesta para Diseño técnico.
+
 ## 3. Entidades previstas para futuras iteraciones
 
 El modelo entidad-relación contempla entidades adicionales que permiten ampliar las funcionalidades del sistema en futuras iteraciones.
@@ -445,8 +506,8 @@ La cardinalidad define cuántos registros de una entidad pueden relacionarse con
 | Entidad de origen | Entidad relacionada | Cardinalidad | Descripción |
 |---|---|---|---|
 | `COMPANY` | `VENUE` | 1:N | Una empresa puede tener varias sedes. Cada sede pertenece a una única empresa. En la primera entrega se contempla una empresa y una sede; la ampliación multisede queda prevista para el futuro. |
-| `DJANGO_USER` | `PERSON` | 0..1:1 | Cada persona debe estar vinculada a una única cuenta de Django. Una cuenta puede no tener persona asociada si es administrativa o técnica; una cuenta funcional con acceso a operaciones del sistema debe estar vinculada a una persona. |
-| `PERSON` | `MEMBER` | 1:0..1 | Una persona puede tener un perfil de socio o no tenerlo. Cada perfil de socio corresponde a una única persona. |
+| `DJANGO_USER` | `PERSON` | 0..1:0..1 | Una cuenta puede estar vinculada a cero o una persona y una persona puede tener cero o una cuenta. Si existe el vínculo, es único en ambos extremos. La obligatoriedad de la cuenta se exige cuando la persona tiene perfil `MEMBER`; una persona sin ese perfil puede existir sin cuenta cuando no necesita operar la aplicación. |
+| `PERSON` | `MEMBER` | 1:0..1 | Una persona puede tener un perfil de socio o no tenerlo. Cada perfil de socio corresponde a una única persona. Si la persona aún no tiene cuenta vinculada en `PERSON.user_id`, recepción debe gestionar primero su registro o vinculación de cuenta. El empleado realiza esta gestión con su propia cuenta autenticada y vinculada a su `PERSON`; después registra el perfil `MEMBER`. La cuenta del empleado nunca se asigna al socio. |
 | `PERSON` | `EMPLOYEE` | 1:0..1 | Una persona puede tener un perfil de empleado o no tenerlo. Cada perfil de empleado corresponde a una única persona. |
 | `VENUE` | `MEMBER` | 1:N | Una sede puede registrar varios socios. Cada socio queda asociado a una única sede. |
 | `VENUE` | `EMPLOYEE` | 1:N | Una sede puede tener varios empleados. Cada empleado queda asociado a una única sede. |
@@ -540,9 +601,11 @@ Su incorporación deberá revisarse cuando se desarrollen las funcionalidades co
 
 ### 5.8. Relación entre DJANGO_USER, PERSON, MEMBER y ACCESS_CONTROL
 
-- Cada registro de `PERSON` debe estar asociado a una única cuenta de `DJANGO_USER` mediante `PERSON.user_id`, que es obligatoria y única.
-- Una cuenta administrativa o técnica de `DJANGO_USER` puede existir sin un registro `PERSON`. Las cuentas funcionales con acceso a operaciones del sistema deben tener una persona asociada.
-- Una misma persona puede tener simultáneamente los perfiles `MEMBER` y `EMPLOYEE`, manteniendo una sola cuenta de usuario.
+- Cada registro de `PERSON` puede estar asociado a cero o una cuenta de `DJANGO_USER` mediante `PERSON.user_id`, que es única cuando existe.
+- Una persona con perfil `MEMBER` debe tener obligatoriamente `PERSON.user_id`; esta condición se valida en la lógica de la aplicación al crear el perfil y al modificar la vinculación.
+- Una persona con perfil exclusivamente `EMPLOYEE` puede no tener cuenta si no necesita operar la aplicación. Si tiene perfil `MEMBER` y `EMPLOYEE`, la cuenta es obligatoria por su condición de socio.
+- Una cuenta administrativa o técnica de `DJANGO_USER` puede existir sin un registro `PERSON`.
+- Una misma persona puede tener simultáneamente los perfiles `MEMBER` y `EMPLOYEE`, compartiendo una sola cuenta cuando exista.
 - En la propuesta de `ACCESS_CONTROL`, `member_id` identifica directamente el perfil `MEMBER` cuyo acceso se comprueba; no se utiliza `PERSON.user_id` para identificar al socio.
 - `registered_by_id` sigue apuntando a `DJANGO_USER` y representa la cuenta autenticada del empleado que realiza el registro. La aplicación debe comprobar que dispone del perfil `EMPLOYEE` y de los permisos necesarios.
 - No se incorpora una relación directa entre `ACCESS_CONTROL` y `PERSON`: el perfil `MEMBER` ya permite llegar a la persona y a su DNI/NIE.
@@ -563,9 +626,10 @@ El modelo de datos incorpora restricciones y reglas de negocio que permiten mant
 ### 6.2. Perfiles de persona
 
 - Los datos personales se almacenan en `PERSON` para evitar su duplicación en las entidades que representan perfiles.
-- Cada registro de `PERSON` debe estar vinculado a una única cuenta de `DJANGO_USER` mediante `PERSON.user_id`, que es FK, UNIQUE y NOT NULL.
-- Una cuenta de `DJANGO_USER` no puede estar asociada a más de un registro de `PERSON`; las cuentas administrativas o técnicas pueden no tener persona asociada.
-- Las cuentas funcionales que acceden a operaciones del sistema deben estar vinculadas a una persona. Esta condición se valida en la lógica de la aplicación y en la gestión de permisos, ya que la FK desde `PERSON` no obliga por sí sola a que toda cuenta tenga persona.
+- `PERSON.user_id` es una FK opcional y única hacia `DJANGO_USER`; cuando está informada, una cuenta no puede asociarse a más de una persona.
+- Todo `PERSON` con perfil `MEMBER` debe tener `user_id` informado. La regla se valida en la lógica de la aplicación porque la relación entre `MEMBER` y `PERSON` no puede expresar esta condición mediante una FK simple.
+- Un `PERSON` sin perfil `MEMBER` puede no tener cuenta si no necesita operar la aplicación; una cuenta administrativa o técnica también puede existir sin `PERSON`.
+- La propuesta de código protege la cuenta vinculada mediante `on_delete=PROTECT`. La desvinculación de `PERSON.user` también se valida cuando ya existe un perfil `MEMBER`.
 - Una persona puede tener como máximo un perfil de socio (`MEMBER`).
 - Una persona puede tener como máximo un perfil de empleado (`EMPLOYEE`).
 - Una misma persona puede tener ambos perfiles simultáneamente.
@@ -634,7 +698,7 @@ En esta sección se documentan las principales decisiones adoptadas durante el d
 
 ### 7.1. Separación de PERSON y sus perfiles
 
-Se utiliza una entidad común `PERSON` para almacenar los datos personales, separándolos de los perfiles específicos de socio (`MEMBER`) y empleado (`EMPLOYEE`). Cada registro de `PERSON` se vincula obligatoriamente a una única cuenta de autenticación de Django mediante `PERSON.user_id`. Las cuentas administrativas o técnicas pueden existir sin persona asociada; las cuentas funcionales con acceso a operaciones del sistema deben estar vinculadas a una persona.
+Se utiliza una entidad común `PERSON` para almacenar los datos personales, separándolos de los perfiles específicos de socio (`MEMBER`) y empleado (`EMPLOYEE`). `PERSON.user_id` es opcional y único: permite que un empleado sin necesidad de acceso exista sin cuenta. La cuenta es obligatoria cuando `PERSON` tiene perfil `MEMBER`; una persona que sea socio y empleado comparte la misma cuenta. Las cuentas administrativas o técnicas también pueden existir sin persona asociada.
 
 Esta estructura permite:
 
@@ -795,5 +859,10 @@ Esta propuesta deberá contrastarse con el equipo antes de incorporarla como dec
 | 0.4 | 12/12/2026 | Actualización del diagrama ER y de las secciones descriptivas para alinear la relación obligatoria 1:1 entre `DJANGO_USER` y `PERSON`, la identificación de socio y empleado en `ACCESS_CONTROL`, y sus relaciones y reglas correspondientes. |
 | 0.5 | 14/12/2026 | Revisión del ciclo de estados de `CONTRACT_STATUS_HISTORY` y eliminación de la suspensión por impago; precisión de `INSTALMENT_PLAN.status` como disponibilidad para nuevas contrataciones; formalización mediante un pago único realizado en el mismo proceso de contratación; definición del cálculo de `CONTRACT.end_date`; vencimiento únicamente desde `active` y conservación terminal de `cancelled`; corrección de la sección 7.5; aclaración de la relación opcional entre cuenta administrativa/técnica y `PERSON`; delimitación del alcance multisede y de la posible evaluación futura de multi-tenant; incorporación de la regla de no solapamiento de contrataciones de una misma persona; formalización transaccional sin persistencia de borradores; confirmación del perfil `EMPLOYEE` para personal con acceso, con recepción como primer caso; precisión visual y textual de la restricción de no solapamiento entre contrataciones. |
 | 0.6 | 14/12/2026 | Revisión del control de acceso manual: `ACCESS_CONTROL.member_id` obligatorio y relacionado directamente con `MEMBER`; identificación mediante `DNI/NIE → PERSON → MEMBER`; atribución de `registered_by_id` a la cuenta autenticada del empleado; conservación de intentos identificados permitidos y denegados conforme a CT-06. Versión adoptada como referencia estructural vigente mediante DEC-013. |
+| Propuesta sobre 0.6 (candidata 0.7) | 16/12/2026 | Alineación propuesta con la PR #50 de `gymnasio_crud`: traslado de la relación Django desde `MEMBER` a `PERSON`; cuenta opcional y única en `PERSON`, obligatoria para personas con perfil `MEMBER`; ausencia de `MEMBER.user_id`; precisión de cardinalidades, reglas de integridad, protección de la cuenta y secuencia de registro previo de la cuenta del socio por recepción. En ese corte la candidata 0.7 aún no estaba integrada y se mantenía la versión base 0.6 durante la revisión; la versión publicada 0.6 no se sustituye hasta completar el proceso de publicación. |
+| Propuesta sobre 0.6 | 16/12/2026 | US-07: incorporación del fragmento de modelo físico y diccionario de `CONTRACT_IDEMPOTENCY`, con relaciones y restricciones propuestas; modelo funcional anterior íntegro. Desarrollo local y validación del equipo pendientes. |
+| Propuesta sobre 0.6 | 17/12/2026 | US-07: sustitución candidata de `idempotency_key VARCHAR(255)` por `idempotency_key_hash VARCHAR(64)` y ajuste de unicidad compuesta tras divergencia de colación SQLite/MySQL; se mantiene `request_fingerprint` independiente y el resto del modelo. Pruebas estructurales anteriores superadas según reporte; nuevo mecanismo y concurrencia pendientes. |
+| Propuesta sobre 0.6 | 17/12/2026 | US-07: opción 1B implementada y validada localmente según reporte; aplicación de migraciones desde cero en ambos motores y pruebas concurrentes superadas en el corte local. Pendiente de revisión, sincronización e integración; sin aprobación del equipo. |
+| 0.7 | 17/12/2026 | Cierre de la revisión documental interna de la PR #36: consolidación de DEC-016, reglas de integridad de PERSON/MEMBER y modelo físico auxiliar de idempotencia US-07 (opción 1B con hash de clave independiente). Se conservan el diagrama funcional y los estados de validación técnica y del equipo de los cortes anteriores. Pendiente de preflight de publicación y publicación autorizada en la Wiki. |
 
 
