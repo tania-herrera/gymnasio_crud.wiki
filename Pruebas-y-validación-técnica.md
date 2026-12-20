@@ -2,7 +2,6 @@
 
 > **Fecha:** 2026-12-19  
 > **Estado:** Resultados publicados el 20/12/2026. La estabilización final y la promoción de `develop` a `main` siguen pendientes.<br>
-> **Referencias:** `main` (`b8f1f81`) · `develop` (`b8ef399`) · rama candidata de autorización por titularidad (no integrada)  
 
 ## 1. Objetivo y estrategia de pruebas
 
