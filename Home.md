@@ -38,7 +38,7 @@ La guía principal contiene el procedimiento común de instalación y puesta en 
 Documentación de la implementación y de las comprobaciones realizadas.
 
 - [API y endpoints](API-y-endpoints).
-- [Pruebas y validaciones](Pruebas-y-validaciones).
+- [Pruebas y validación técnica](Pruebas-y-validación-técnica).
 
 ## 5. Gestión del proyecto
 
